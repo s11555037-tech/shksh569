@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>超級闇影瑪利歐：死神與棺材</title>
+  <title>超級闇影瑪利歐：死神與棺材 (區域主題重製版)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -1080,9 +1080,9 @@
     let reaperTimer = 0;
     let reaperX = 0;
 
-    // 機制 4：第 2 關 8 滴血庫巴 Boss（被踩頭後暈眩 5 秒且無敵）
+    // 機制 4：第 2 關 8 滴血庫巴 Boss（被踩頭後暈眩 1 秒且無敵）
     const BOSS_MAX_HP = 8;
-    const BOSS_STUN_SECONDS = 5.0;
+    const BOSS_STUN_SECONDS = 1.0;
     let boss = {
       active: false, x: 0, y: GROUND_Y - 96, w: 96, h: 96,
       hp: BOSS_MAX_HP, maxHp: BOSS_MAX_HP, fireTimer: 0, jumpTimer: 0, vy: 0,
@@ -1981,7 +1981,7 @@
           if (checkAABB(player, boss)) {
             const isStomping = player.vy > 0 && (player.y + player.h - player.vy) <= boss.y + 30;
             if (isStunned) {
-              // 暈眩 5 秒期間 Boss 無法受到傷害，踩頭會安全彈開並提示無敵
+              // 暈眩 1 秒期間 Boss 無法受到傷害，踩頭會安全彈開並提示無敵
               if (isStomping) {
                 player.vy = -10.8;
                 player.vx = (player.x + player.w / 2 < boss.x + boss.w / 2) ? -4.8 : 4.8;
@@ -1998,7 +1998,7 @@
               screenShake = 12;
               playSFX('bossHit');
               spawnParticles(boss.x + 48, boss.y + 12, "#ff5252", 14, 5);
-              spawnFloatingText(boss.x + 6, boss.y - 24, `-1 HP (${boss.hp}/${boss.maxHp}) 💫暈眩5秒!`, "#ffd54f");
+              spawnFloatingText(boss.x + 6, boss.y - 24, `-1 HP (${boss.hp}/${boss.maxHp}) 💫暈眩1秒!`, "#ffd54f");
               updateHUD();
               if (boss.hp === 0) { triggerVictory(); return; }
             } else if (player.invuln <= 0) {
@@ -2076,7 +2076,7 @@
       playSFX('checkpoint');
       showModal(
         "🚩 WORLD 1-1 通關！",
-        `你成功突破四大主題區域並抵達紅磚城堡！<br>本關耗時：<b>${stageElapsed} 秒</b>｜收集金幣：<b>${coins}</b><br><br>即將進入 <b>WORLD 2-2 深淵魔王城</b>，擊敗 <b>8 滴血庫巴</b>即可全破！（踩頭後會暈眩無敵 5 秒）`,
+        `你成功突破四大主題區域並抵達紅磚城堡！<br>本關耗時：<b>${stageElapsed} 秒</b>｜收集金幣：<b>${coins}</b><br><br>即將進入 <b>WORLD 2-2 深淵魔王城</b>，擊敗 <b>8 滴血庫巴</b>即可全破！（踩頭後會暈眩無敵 1 秒）`,
         [{
           label: "🔥 立刻進入第 2 關（自動存檔）",
           cls: "btn-save",

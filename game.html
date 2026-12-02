@@ -2,68 +2,101 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>超級闇影瑪利歐：死神與棺材 (區域主題重製版)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>超級闇影瑪利歐：死神與棺材</title>
   <style>
-    * { box-sizing: border-box; user-select: none; }
-    body {
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
       background: radial-gradient(circle at top, #1b2130 0%, #07090e 100%);
       color: #f0f0f0;
       font-family: 'Segoe UI', 'Microsoft JhengHei', monospace;
-      margin: 0;
+      touch-action: manipulation;
+    }
+    body {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      overflow: hidden;
+      padding: 10px;
+      overflow-x: hidden;
     }
     .arcade-frame {
       position: relative;
-      width: 908px;
+      width: 100%;
+      max-width: 908px;
       border: 4px solid #2b3040;
       border-radius: 12px;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(216, 40, 0, 0.2);
       background: #101218;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
     .hud-bar {
       display: grid;
-      grid-template-columns: 1.05fr 1.45fr 1.2fr 1.05fr 0.75fr;
+      grid-template-columns: 1.05fr 1.45fr 1.25fr 1.05fr 0.7fr;
       align-items: center;
-      gap: 8px;
+      gap: 6px 8px;
       background: linear-gradient(180deg, #1b1e29 0%, #11131b 100%);
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-bottom: 2px solid #2e3446;
-      font-size: 0.88rem;
+      font-size: clamp(0.72rem, 1.5vw, 0.88rem);
       font-weight: 700;
     }
-    .hud-item { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .hud-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .canvas-stage {
       position: relative;
-      width: 900px;
-      height: 480px;
+      width: 100%;
+      aspect-ratio: 900 / 480;
       background: #5c94fc;
       overflow: hidden;
+      touch-action: none;
     }
     canvas {
       display: block;
-      width: 900px;
-      height: 480px;
+      width: 100%;
+      height: 100%;
       image-rendering: pixelated;
+      touch-action: none;
     }
     .control-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       background: #12151f;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border-top: 2px solid #2e3446;
       font-size: 0.8rem;
       color: #b8c0d4;
-      gap: 10px;
+      gap: 8px 10px;
     }
-    .btn-group { display: flex; gap: 7px; flex-wrap: nowrap; }
+    .desktop-hints {
+      line-height: 1.45;
+    }
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
     button {
       background: #2b3245;
       color: #fff;
@@ -74,14 +107,79 @@
       font-weight: 700;
       font-size: 0.8rem;
       transition: transform 0.1s, background 0.15s;
+      touch-action: manipulation;
     }
     button:hover { background: #3e4863; transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
     button.btn-save { background: #1b5e20; border-color: #4caf50; }
     button.btn-save:hover { background: #2e7d32; }
     button.btn-load { background: #0d47a1; border-color: #42a5f5; }
     button.btn-load:hover { background: #1565c0; }
     button.btn-exit { background: #8e1c1c; border-color: #ef5350; }
     button.btn-exit:hover { background: #b71c1c; }
+
+    /* 手機 / 平板虛擬觸控手把 */
+    .touch-controls {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: linear-gradient(180deg, #161a26 0%, #0e1018 100%);
+      border-top: 2px solid #2e3446;
+      gap: 12px;
+      touch-action: none;
+    }
+    .touch-controls.force-show {
+      display: flex;
+    }
+    .touch-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      touch-action: none;
+    }
+    .touch-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      background: radial-gradient(circle at 35% 30%, rgba(80, 96, 138, 0.92), rgba(32, 39, 58, 0.95));
+      color: #fff;
+      font-size: 1.35rem;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.2);
+      touch-action: none;
+      padding: 0;
+      line-height: 1.1;
+    }
+    .touch-btn span.sub-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .touch-btn.btn-jump {
+      width: 72px;
+      height: 72px;
+      background: radial-gradient(circle at 35% 30%, rgba(239, 83, 80, 0.95), rgba(158, 22, 22, 0.95));
+      border-color: rgba(255, 160, 160, 0.55);
+    }
+    .touch-btn.btn-run {
+      width: 58px;
+      height: 58px;
+      background: radial-gradient(circle at 35% 30%, rgba(255, 179, 0, 0.92), rgba(168, 92, 0, 0.95));
+      border-color: rgba(255, 224, 130, 0.55);
+      font-size: 1.15rem;
+    }
+    .touch-btn.active {
+      transform: scale(0.92);
+      filter: brightness(1.28);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 14px rgba(255, 255, 255, 0.35);
+    }
 
     #reaperVignette {
       position: absolute;
@@ -98,16 +196,19 @@
     }
     #banner {
       position: absolute;
-      top: 16px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      padding: 9px 22px;
+      max-width: 92%;
+      padding: 7px 16px;
       border-radius: 8px;
       font-weight: 800;
-      font-size: 0.96rem;
+      font-size: clamp(0.72rem, 2.2vw, 0.96rem);
       display: none;
       z-index: 12;
-      white-space: nowrap;
+      text-align: center;
+      white-space: normal;
+      line-height: 1.35;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
     }
@@ -125,22 +226,135 @@
       align-items: center;
       justify-content: center;
       z-index: 30;
-      padding: 24px;
+      padding: 14px;
       text-align: center;
     }
     .modal-card {
       background: #171a26;
       border: 2px solid #3c455e;
       border-radius: 12px;
-      padding: 28px 34px;
+      padding: clamp(14px, 3vw, 28px) clamp(16px, 3.5vw, 34px);
       max-width: 520px;
       width: 100%;
+      max-height: 92%;
+      overflow-y: auto;
       box-shadow: 0 15px 45px rgba(0, 0, 0, 0.8);
     }
-    .modal-title { font-size: 1.6rem; font-weight: 900; margin: 0 0 10px 0; }
-    .modal-desc { font-size: 0.96rem; color: #cfd6e6; line-height: 1.65; margin: 0 0 22px 0; }
-    .modal-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
-    .modal-actions button { padding: 10px 18px; font-size: 0.92rem; }
+    .modal-title { font-size: clamp(1.15rem, 3.5vw, 1.6rem); font-weight: 900; margin: 0 0 8px 0; }
+    .modal-desc { font-size: clamp(0.78rem, 2.2vw, 0.96rem); color: #cfd6e6; line-height: 1.55; margin: 0 0 16px 0; }
+    .modal-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .modal-actions button { padding: 8px 14px; font-size: clamp(0.78rem, 2.2vw, 0.92rem); }
+
+    /* RWD：平板與手機直向 */
+    @media (max-width: 920px), (pointer: coarse) {
+      .touch-controls {
+        display: flex;
+      }
+    }
+    @media (max-width: 720px) {
+      body {
+        padding: 4px;
+        justify-content: flex-start;
+      }
+      .arcade-frame {
+        border-width: 2px;
+        border-radius: 10px;
+      }
+      .hud-bar {
+        grid-template-columns: repeat(3, 1fr);
+        padding: 7px 10px;
+        font-size: 0.72rem;
+      }
+      .hud-item#hudPlayer { grid-column: span 1; }
+      .hud-item#hudStage { grid-column: span 2; justify-content: flex-end; }
+      .desktop-hints {
+        display: none;
+      }
+      .control-bar {
+        justify-content: center;
+        padding: 8px 10px;
+      }
+      .btn-group button {
+        padding: 6px 9px;
+        font-size: 0.74rem;
+      }
+      .touch-controls {
+        padding: 14px 14px 18px;
+      }
+      .touch-btn {
+        width: 58px;
+        height: 58px;
+        font-size: 1.2rem;
+      }
+      .touch-btn.btn-jump {
+        width: 68px;
+        height: 68px;
+      }
+      .touch-btn.btn-run {
+        width: 54px;
+        height: 54px;
+      }
+    }
+
+    /* RWD：手機橫向全螢幕最佳化 */
+    @media (max-height: 540px) and (orientation: landscape) {
+      body {
+        padding: 0;
+        justify-content: center;
+      }
+      .arcade-frame {
+        max-width: 100vw;
+        height: 100dvh;
+        border: none;
+        border-radius: 0;
+      }
+      .hud-bar {
+        padding: 4px 12px;
+        font-size: 0.72rem;
+      }
+      .canvas-stage {
+        flex: 1;
+        aspect-ratio: auto;
+        min-height: 0;
+      }
+      .canvas-stage canvas {
+        object-fit: contain;
+        background: #07090e;
+      }
+      .control-bar {
+        padding: 4px 10px;
+      }
+      .desktop-hints {
+        display: none;
+      }
+      .touch-controls {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 42px;
+        background: transparent;
+        border-top: none;
+        padding: 0 18px;
+        pointer-events: none;
+        z-index: 15;
+      }
+      .touch-group {
+        pointer-events: auto;
+      }
+      .touch-btn {
+        width: 54px;
+        height: 54px;
+        opacity: 0.78;
+      }
+      .touch-btn.btn-jump {
+        width: 62px;
+        height: 62px;
+      }
+      .touch-btn.btn-run {
+        width: 50px;
+        height: 50px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -169,14 +383,26 @@
       <canvas id="gameCanvas" width="900" height="480"></canvas>
     </div>
 
+    <div class="touch-controls" id="touchControls" aria-label="手機觸控按鍵">
+      <div class="touch-group">
+        <button type="button" class="touch-btn" id="btnLeft" aria-label="向左移動">◀<span class="sub-label">左</span></button>
+        <button type="button" class="touch-btn" id="btnRight" aria-label="向右移動">▶<span class="sub-label">右</span></button>
+      </div>
+      <div class="touch-group">
+        <button type="button" class="touch-btn btn-run" id="btnRun" aria-label="衝刺">⚡<span class="sub-label">衝刺</span></button>
+        <button type="button" class="touch-btn btn-jump" id="btnJump" aria-label="跳躍">▲<span class="sub-label">跳躍</span></button>
+      </div>
+    </div>
+
     <div class="control-bar">
-      <div>
+      <div class="desktop-hints">
         <b>A/D</b> 移動 ｜ <b>Shift</b> 衝刺 ｜ <b>W/空白鍵</b> 跳躍 ｜ 滿 <b>30 金幣</b>獲護盾 ｜ 停滯 <b>20s</b> 棺材 ｜ 死神 <b>30~45s</b> 出現 <b>5s</b>
       </div>
       <div class="btn-group">
         <button class="btn-save" onclick="manualSave()">💾 存檔</button>
         <button class="btn-load" onclick="manualLoad()">📂 讀檔</button>
         <button id="muteBtn" onclick="toggleMute()">🔊 音樂開</button>
+        <button id="touchToggleBtn" onclick="toggleTouchControls()">🎮 觸控鍵</button>
         <button class="btn-exit" onclick="saveAndExit(false)">儲存回大廳</button>
       </div>
     </div>
@@ -854,11 +1080,13 @@
     let reaperTimer = 0;
     let reaperX = 0;
 
-    // 機制 4：第 2 關 14 滴血庫巴 Boss
+    // 機制 4：第 2 關 8 滴血庫巴 Boss（被踩頭後暈眩 5 秒且無敵）
+    const BOSS_MAX_HP = 8;
+    const BOSS_STUN_SECONDS = 5.0;
     let boss = {
       active: false, x: 0, y: GROUND_Y - 96, w: 96, h: 96,
-      hp: 14, maxHp: 14, fireTimer: 0, jumpTimer: 0, vy: 0,
-      hurtFlash: 0, startX: 0
+      hp: BOSS_MAX_HP, maxHp: BOSS_MAX_HP, fireTimer: 0, jumpTimer: 0, vy: 0,
+      hurtFlash: 0, stunTimer: 0, movePhase: 0, startX: 0
     };
 
     function getRandomReaperInterval() {
@@ -898,6 +1126,59 @@
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.jumpHeld = false;
     });
     window.addEventListener('pointerdown', unlockAudio);
+
+    function toggleTouchControls() {
+      const tc = document.getElementById('touchControls');
+      tc.classList.toggle('force-show');
+    }
+
+    // 手機多點觸控支援（使用 Pointer Events 追蹤多指同時按壓）
+    function bindTouchButton(btnId, keyName, isJump = false) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const activePointers = new Set();
+
+      const press = (e) => {
+        e.preventDefault();
+        unlockAudio();
+        if (e.pointerId !== undefined) {
+          activePointers.add(e.pointerId);
+          try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (isJump && !keys.jumpHeld) {
+          player.jumpBufferTimer = 0.12;
+        }
+        keys[keyName] = true;
+        btn.classList.add('active');
+      };
+
+      const release = (e) => {
+        e.preventDefault();
+        if (e.pointerId !== undefined) {
+          activePointers.delete(e.pointerId);
+        }
+        if (activePointers.size === 0) {
+          keys[keyName] = false;
+          btn.classList.remove('active');
+        }
+      };
+
+      btn.addEventListener('pointerdown', press, { passive: false });
+      btn.addEventListener('pointerup', release, { passive: false });
+      btn.addEventListener('pointercancel', release, { passive: false });
+      btn.addEventListener('lostpointercapture', release, { passive: false });
+      btn.addEventListener('contextmenu', e => e.preventDefault());
+    }
+
+    bindTouchButton('btnLeft', 'left', false);
+    bindTouchButton('btnRight', 'right', false);
+    bindTouchButton('btnRun', 'run', false);
+    bindTouchButton('btnJump', 'jumpHeld', true);
+
+    window.addEventListener('blur', () => {
+      keys.left = keys.right = keys.run = keys.jumpHeld = false;
+      document.querySelectorAll('.touch-btn.active').forEach(el => el.classList.remove('active'));
+    });
 
     // =========================================================================
     // 6. 分區手作風格關卡建構器（4 大存檔區各具截然不同的玩法與合理金幣引導）
@@ -1099,13 +1380,17 @@
 
       if (stageNum === 2) {
         boss.active = true;
-        boss.hp = 14;
+        boss.hp = BOSS_MAX_HP;
+        boss.maxHp = BOSS_MAX_HP;
         boss.startX = levelLength - 380;
         boss.x = boss.startX;
         boss.y = GROUND_Y - 96;
         boss.vy = 0;
         boss.fireTimer = 0;
         boss.jumpTimer = 0;
+        boss.stunTimer = 0;
+        boss.hurtFlash = 0;
+        boss.movePhase = 0;
         for (let i = 0; i < 3; i++) {
           platforms.push({ type: 'brick', x: levelLength - 710 + i * TILE, y: 278, w: TILE, h: TILE, bumpY: 0, zone: 3 });
           platforms.push({ type: 'brick', x: levelLength - 220 + i * TILE, y: 278, w: TILE, h: TILE, bumpY: 0, zone: 3 });
@@ -1215,7 +1500,7 @@
       vignetteEl.style.display = 'none';
       bannerEl.style.display = 'none';
       fireballs = [];
-      if (stage === 2) boss.hp = 14;
+      if (stage === 2) { boss.hp = BOSS_MAX_HP; boss.stunTimer = 0; boss.hurtFlash = 0; boss.movePhase = 0; }
     }
 
     async function syncCloudProgress(isCleared) {
@@ -1335,7 +1620,7 @@
       if (stage === 1) {
         document.getElementById('hudTime').textContent = `⏱️ 耗時：${stageElapsed}s`;
       } else {
-        document.getElementById('hudTime').textContent = `⏱️ ${stageElapsed}s ｜ 🐢 ${boss.hp}/14`;
+        document.getElementById('hudTime').textContent = `⏱️ ${stageElapsed}s ｜ 🐢 ${boss.hp}/${boss.maxHp}`;
       }
       const shieldTag = coinShield ? " 🛡️" : "";
       document.getElementById('hudCoins').textContent = `🪙 ${coins}${shieldTag} ｜ 📍 ${pct}%`;
@@ -1666,33 +1951,54 @@
 
       if (stage === 2 && boss.active && boss.hp > 0) {
         if (Math.abs(player.x - boss.x) < 880) {
-          boss.x = boss.startX + Math.sin(globalTimer * 1.4) * 110;
-          boss.jumpTimer++;
-          if (boss.jumpTimer > 150 && boss.y >= GROUND_Y - 96) { boss.vy = -10.5; boss.jumpTimer = 0; }
-          boss.vy += 0.5;
-          boss.y += boss.vy;
-          if (boss.y >= GROUND_Y - 96) { boss.y = GROUND_Y - 96; boss.vy = 0; }
+          const isStunned = boss.stunTimer > 0;
 
-          if (!reaperActive && !reaperWarning) {
-            boss.fireTimer++;
-            if (boss.fireTimer > 95) {
-              boss.fireTimer = 0;
-              fireballs.push({ x: boss.x - 18, y: boss.y + 40, w: 44, h: 22, vx: -4.8 });
-              playSFX('warn');
+          if (isStunned) {
+            boss.stunTimer = Math.max(0, boss.stunTimer - FIXED_DT);
+            // 暈眩期間停止移動與吐火球，但若在空中仍會自然落地
+            boss.vy += 0.5;
+            boss.y += boss.vy;
+            if (boss.y >= GROUND_Y - 96) { boss.y = GROUND_Y - 96; boss.vy = 0; }
+          } else {
+            boss.movePhase += FIXED_DT * 1.4;
+            boss.x = boss.startX + Math.sin(boss.movePhase) * 110;
+            boss.jumpTimer++;
+            if (boss.jumpTimer > 150 && boss.y >= GROUND_Y - 96) { boss.vy = -10.5; boss.jumpTimer = 0; }
+            boss.vy += 0.5;
+            boss.y += boss.vy;
+            if (boss.y >= GROUND_Y - 96) { boss.y = GROUND_Y - 96; boss.vy = 0; }
+
+            if (!reaperActive && !reaperWarning) {
+              boss.fireTimer++;
+              if (boss.fireTimer > 95) {
+                boss.fireTimer = 0;
+                fireballs.push({ x: boss.x - 18, y: boss.y + 40, w: 44, h: 22, vx: -4.8 });
+                playSFX('warn');
+              }
             }
           }
 
           if (checkAABB(player, boss)) {
             const isStomping = player.vy > 0 && (player.y + player.h - player.vy) <= boss.y + 30;
-            if (isStomping) {
+            if (isStunned) {
+              // 暈眩 5 秒期間 Boss 無法受到傷害，踩頭會安全彈開並提示無敵
+              if (isStomping) {
+                player.vy = -10.8;
+                player.vx = (player.x + player.w / 2 < boss.x + boss.w / 2) ? -4.8 : 4.8;
+                playSFX('bump');
+                spawnFloatingText(boss.x + 8, boss.y - 24, `🛡️ 暈眩無敵中 (${boss.stunTimer.toFixed(1)}s)`, "#4fc3f7");
+              }
+            } else if (isStomping) {
               boss.hp = Math.max(0, boss.hp - 1);
-              boss.hurtFlash = 16;
+              boss.hurtFlash = 18;
+              boss.stunTimer = BOSS_STUN_SECONDS;
+              boss.fireTimer = 0;
               player.vy = -12.8;
               player.vx = -5.8;
               screenShake = 12;
               playSFX('bossHit');
               spawnParticles(boss.x + 48, boss.y + 12, "#ff5252", 14, 5);
-              spawnFloatingText(boss.x + 20, boss.y - 20, `-1 HP (${boss.hp}/14)`, "#ff5252");
+              spawnFloatingText(boss.x + 6, boss.y - 24, `-1 HP (${boss.hp}/${boss.maxHp}) 💫暈眩5秒!`, "#ffd54f");
               updateHUD();
               if (boss.hp === 0) { triggerVictory(); return; }
             } else if (player.invuln <= 0) {
@@ -1770,7 +2076,7 @@
       playSFX('checkpoint');
       showModal(
         "🚩 WORLD 1-1 通關！",
-        `你成功突破四大主題區域並抵達紅磚城堡！<br>本關耗時：<b>${stageElapsed} 秒</b>｜收集金幣：<b>${coins}</b><br><br>即將進入 <b>WORLD 2-2 深淵魔王城</b>，擊敗 <b>14 滴血庫巴</b>即可全破！`,
+        `你成功突破四大主題區域並抵達紅磚城堡！<br>本關耗時：<b>${stageElapsed} 秒</b>｜收集金幣：<b>${coins}</b><br><br>即將進入 <b>WORLD 2-2 深淵魔王城</b>，擊敗 <b>8 滴血庫巴</b>即可全破！（踩頭後會暈眩無敵 5 秒）`,
         [{
           label: "🔥 立刻進入第 2 關（自動存檔）",
           cls: "btn-save",
@@ -1795,7 +2101,7 @@
       localStorage.removeItem(SAVE_KEY);
       showModal(
         "🏆 全破傳奇通關！",
-        `恭喜 <b>${playerNickname}</b> 擊敗 14 滴血深淵庫巴！<br>總死亡次數：<b>${deaths} 次</b>｜總通關耗時：<b>${totalPlayTime} 秒</b>｜金幣：<b>${coins}</b>`,
+        `恭喜 <b>${playerNickname}</b> 擊敗 8 滴血深淵庫巴！<br>總死亡次數：<b>${deaths} 次</b>｜總通關耗時：<b>${totalPlayTime} 秒</b>｜金幣：<b>${coins}</b>`,
         [{
           label: "📤 寫入 Google Sheet 排行榜並回大廳",
           cls: "btn-save",
@@ -1820,7 +2126,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // 天體（太陽 / 夕陽 / 弦月 / 血月）
       if (theme.style === 'plains') {
         ctx.fillStyle = "rgba(255, 245, 160, 0.9)";
         ctx.beginPath(); ctx.arc(760, 78, 36, 0, Math.PI * 2); ctx.fill();
@@ -1839,7 +2144,6 @@
         ctx.beginPath(); ctx.arc(730, 95, 40, 0, Math.PI * 2); ctx.fill();
       }
 
-      // 星空（暮色與血月）
       if (theme.style === 'twilight' || theme.style === 'graveyard') {
         ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
         for (let i = 0; i < 36; i++) {
@@ -1850,7 +2154,6 @@
         }
       }
 
-      // 視差雲朵
       ctx.fillStyle = theme.style === 'graveyard' ? "rgba(90, 25, 35, 0.55)" :
                       theme.style === 'twilight' ? "rgba(130, 130, 190, 0.35)" :
                       theme.style === 'sunset' ? "rgba(255, 210, 160, 0.65)" : "rgba(255, 255, 255, 0.85)";
@@ -1864,7 +2167,6 @@
         ctx.fill();
       }
 
-      // 遠景山丘
       const hillSpan = 340;
       const startHill = Math.floor((cameraX * 0.25) / hillSpan) - 1;
       for (let i = startHill; i < startHill + 5; i++) {
@@ -1876,7 +2178,6 @@
         ctx.fill();
       }
 
-      // 近景山丘
       const nearSpan = 260;
       const startNear = Math.floor((cameraX * 0.45) / nearSpan) - 1;
       for (let i = startNear; i < startNear + 6; i++) {
@@ -1897,7 +2198,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // 城堡石牆磚紋（視差捲動）
       ctx.strokeStyle = "rgba(0, 0, 0, 0.28)";
       ctx.lineWidth = 2;
       const bw = 64, bh = 32;
@@ -1909,7 +2209,6 @@
         }
       }
 
-      // 背景石柱與拱門
       const pillarSpan = 280;
       const startP = Math.floor((cameraX * 0.4) / pillarSpan) - 1;
       for (let i = startP; i < startP + 5; i++) {
@@ -1922,7 +2221,6 @@
     }
 
     function drawLavaAndTorches(theme) {
-      // 底部深淵岩漿
       const lavaY = GROUND_Y + 28;
       const startX = Math.floor(cameraX / 32) * 32 - 32;
       const endX = cameraX + canvas.width + 64;
@@ -1941,7 +2239,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // 牆上火把
       for (const t of torches) {
         if (t.x < cameraX - 40 || t.x > cameraX + canvas.width + 40) continue;
         ctx.fillStyle = "#4e342e";
@@ -1983,7 +2280,6 @@
 
     function drawDetailedPipe(p) {
       const lipH = 22;
-      // 管身
       ctx.fillStyle = "#008f00";
       ctx.fillRect(p.x + 4, p.y + lipH, p.w - 8, p.h - lipH);
       ctx.fillStyle = "#52d624";
@@ -1991,7 +2287,6 @@
       ctx.fillStyle = "#005400";
       ctx.fillRect(p.x + p.w - 14, p.y + lipH, 10, p.h - lipH);
 
-      // 管口
       ctx.fillStyle = "#00a800";
       ctx.fillRect(p.x, p.y, p.w, lipH);
       ctx.fillStyle = "#78e818";
@@ -2053,7 +2348,6 @@
 
     function drawGoalCastle() {
       const flagX = levelLength - 315;
-      // 終點旗杆
       ctx.fillStyle = "#eceff1";
       ctx.fillRect(flagX, GROUND_Y - 230, 6, 230);
       ctx.fillStyle = "#ffd54f";
@@ -2065,15 +2359,12 @@
       ctx.lineTo(flagX + 6, GROUND_Y - 184);
       ctx.fill();
 
-      // 終點紅磚城堡
       const cx = levelLength - 210;
       ctx.fillStyle = "#8d2c1f";
       ctx.fillRect(cx, GROUND_Y - 120, 140, 120);
       ctx.fillRect(cx + 25, GROUND_Y - 165, 90, 45);
-      // 城垛
       for (let i = 0; i < 5; i++) ctx.fillRect(cx + i * 30, GROUND_Y - 134, 20, 14);
       for (let i = 0; i < 3; i++) ctx.fillRect(cx + 25 + i * 35, GROUND_Y - 178, 20, 14);
-      // 城門
       ctx.fillStyle = "#111";
       ctx.beginPath();
       ctx.arc(cx + 70, GROUND_Y - 46, 24, Math.PI, 0);
@@ -2200,18 +2491,57 @@
       }
 
       if (stage === 2 && boss.active && boss.hp > 0) {
-        const barW = 140;
+        const barW = 148;
+        const barX = boss.x - 24;
+        const barY = boss.y - 36;
+        const isStunned = boss.stunTimer > 0;
+
         ctx.fillStyle = "#111";
-        ctx.fillRect(boss.x - 22, boss.y - 30, barW, 16);
-        ctx.fillStyle = "#ff1744";
-        ctx.fillRect(boss.x - 22, boss.y - 30, (boss.hp / 14) * barW, 16);
-        ctx.strokeStyle = "#fff";
+        ctx.fillRect(barX, barY, barW, 16);
+        ctx.fillStyle = isStunned ? "#78909c" : "#ff1744";
+        ctx.fillRect(barX, barY, (boss.hp / boss.maxHp) * barW, 16);
+        ctx.strokeStyle = isStunned ? "#4fc3f7" : "#fff";
         ctx.lineWidth = 1.5;
-        ctx.strokeRect(boss.x - 22, boss.y - 30, barW, 16);
+        ctx.strokeRect(barX, barY, barW, 16);
         ctx.fillStyle = "#fff";
         ctx.font = "bold 11px monospace";
-        ctx.fillText(`BOWSER HP ${boss.hp}/14`, boss.x - 2, boss.y - 18);
-        drawSprite(SPRITES.bowser, boss.x, boss.y, 5.2, false, boss.hurtFlash > 0);
+        ctx.fillText(`BOWSER HP ${boss.hp}/${boss.maxHp}`, barX + 18, barY + 12);
+
+        if (isStunned) {
+          const stunRatio = boss.stunTimer / BOSS_STUN_SECONDS;
+          ctx.fillStyle = "#102027";
+          ctx.fillRect(barX, barY - 16, barW, 12);
+          ctx.fillStyle = "#29b6f6";
+          ctx.fillRect(barX, barY - 16, stunRatio * barW, 12);
+          ctx.strokeStyle = "#ffd54f";
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(barX, barY - 16, barW, 12);
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 10px 'Microsoft JhengHei', monospace";
+          ctx.fillText(`💫 暈眩無敵 ${boss.stunTimer.toFixed(1)}s`, barX + 26, barY - 6);
+
+          ctx.strokeStyle = `rgba(79, 195, 247, ${0.45 + Math.sin(globalTimer * 12) * 0.25})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(boss.x + boss.w / 2, boss.y + boss.h / 2 + 4, boss.w * 0.62, boss.h * 0.56, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let s = 0; s < 3; s++) {
+            const ang = globalTimer * 6 + (s * Math.PI * 2) / 3;
+            const sx = boss.x + boss.w / 2 + Math.cos(ang) * 34;
+            const sy = boss.y - 4 + Math.sin(ang) * 8;
+            ctx.fillStyle = "#ffd54f";
+            ctx.beginPath();
+            ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(sx - 1.5, sy - 1.5, 3, 3);
+          }
+        }
+
+        const stunBlink = isStunned && Math.floor(globalTimer * 10) % 2 === 0;
+        const wobbleX = isStunned ? Math.sin(globalTimer * 28) * 2.5 : 0;
+        drawSprite(SPRITES.bowser, boss.x + wobbleX, boss.y, 5.2, false, boss.hurtFlash > 0 || stunBlink);
       }
 
       for (const fb of fireballs) {

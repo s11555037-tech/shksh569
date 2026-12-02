@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>闇影瑪利歐 - 生存挑戰中</title>
+  <style>
+    body {
+      background-color: #09090d;
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .hud {
+      width: 800px;
+      display: flex;
+      justify-content: space-between;
+      background: #161620;
+      padding: 12px 20px;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid #333;
+      box-sizing: border-box;
+      font-weight: bold;
+    }
+    canvas {
+      background: #12121a;
+      border: 1px solid #333;
+      display: block;
+    }
+    .controls-bar {
+      width: 800px;
+      background: #161620;
+      padding: 12px 20px;
+      border-radius: 0 0 8px 8px;
+      border: 1px solid #333;
+      box-sizing: border-box;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #aaa;
+    }
+    button {
+      background: #37474f;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #d32f2f; }
+    #warningBanner {
+      position: fixed;
+      top: 20px;
+      background: rgba(183, 28, 28, 0.95);
+      color: #fff;
+      padding: 12px 30px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      display: none;
+      box-shadow: 0 0 20px #ff0000;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="warningBanner">💀 死神降臨！嚴禁回頭與跳躍，快向右逃跑！</div>
+
+  <div class="hud">
+    <span id="hudPlayer">玩家：載入中</span>
+    <span id="hudStage" style="color:#4fc3f7;">關卡 1 / 2</span>
+    <span id="hudTime" style="color:#ffd54f;">剩餘時間：180s</span>
+    <span id="hudDeaths" style="color:#ff5252;">死亡：0</span>
+  </div>
+
+  <canvas id="gameCanvas" width="800" height="400"></canvas>
+
+  <div class="controls-bar">
+    <span>操作：<b>A / D</b> 或 <b>← / →</b> 移動 ｜ <b>W / 空白鍵</b> 跳躍 ｜ 原地不動 30s 必死</span>
+    <div>
+      <button onclick="saveAndExit(false)">儲存進度並回大廳</button>
+    </div>
+  </div>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwub4_wCRhUFNgvbFZkz5p59lWSmZF7uhf0miHmX5Ts6FfM9EnF5WcdhA-BHC0i3fNs/exec";
+
+    // 取得網址參數
+    const urlParams = new URLSearchParams(window.location.search);
+    const playerId = urlParams.get('id') || "GUEST";
+    const playerNickname = urlParams.get('nickname') || "無名挑戰者";
+    document.getElementById('hudPlayer').textContent = `玩家：${playerNickname}`;
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // 遊戲狀態變數
+    let stage = 1; // 1 = 3分鐘(180秒), 2 = 5分鐘(300秒)魔王關
+    let stageDuration = 180;
+    let stageElapsed = 0;
+    let totalPlayTime = 0;
+    let deaths = 0;
+    let isGameOver = false;
+
+    // 玩家物件
+    const player = {
+      x: 120, y: 300, w: 32, h: 40,
+      vx: 0, vy: 0, speed: 4.5, jumpPower: -12,
+      grounded: false, facing: 1 // 1 = 右, -1 = 左
+    };
+
+    // 恐怖機制計時器
+    let idleTimer = 0; // 原地停留秒數（滿 30 秒天降棺材）
+    let coffin = { active: false, x: 0, y: -100, w: 50, h: 70 };
+
+    let nextReaperIn = getRandomReaperInterval(); // 45~60 秒觸發一次
+    let reaperActive = false;
+    let reaperTimer = 0; // 死神持續 10 秒
+    let reaperX = -60;
+
+    // 魔王與障礙物
+    let obstacles = [];
+    let boss = { active: false, x: 700, y: 220, w: 70, h: 120, fireTimer: 0 };
+    let fireballs = [];
+
+    const keys = {};
+    window.addEventListener('keydown', e => { keys[e.code] = true; });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    function getRandomReaperInterval() {
+      return Math.floor(Math.random() * 16) + 45; // 45 ~ 60 秒
+    }
+
+    function triggerDeath(reason) {
+      deaths++;
+      document.getElementById('hudDeaths').textContent = `死亡：${deaths}`;
+      alert(`💀 你死了！【死因：${reason}】\n將在此關卡重生繼續挑戰！`);
+      resetPlayerPosition();
+    }
+
+    function resetPlayerPosition() {
+      player.x = 150;
+      player.y = 280;
+      player.vx = 0;
+      player.vy = 0;
+      idleTimer = 0;
+      coffin.active = false;
+      reaperActive = false;
+      reaperTimer = 0;
+      nextReaperIn = getRandomReaperInterval();
+      document.getElementById('warningBanner').style.display = 'none';
+      obstacles = [];
+      fireballs = [];
+    }
+
+    // 每秒計時器（處理關卡倒數、30秒棺材、45-60秒死神）
+    setInterval(() => {
+      if (isGameOver) return;
+
+      stageElapsed++;
+      totalPlayTime++;
+      const remaining = Math.max(0, stageDuration - stageElapsed);
+      document.getElementById('hudTime').textContent = `剩餘時間：${remaining}s`;
+
+      // 1. 檢查關卡是否過關
+      if (stageElapsed >= stageDuration) {
+        if (stage === 1) {
+          alert("🎉 恭喜通過第 1 關（3分鐘生存）！\n即將進入第 2 關：5 分鐘深淵魔王戰！");
+          stage = 2;
+          stageDuration = 300; // 5分鐘
+          stageElapsed = 0;
+          boss.active = true;
+          document.getElementById('hudStage').textContent = "關卡 2 / 2 (魔王戰)";
+          resetPlayerPosition();
+        } else {
+          isGameOver = true;
+          alert(`🏆 不可思議！你成功擊敗魔王並完成全部生存挑戰！\n總死亡次數：${deaths} 次\n總耗時：${totalPlayTime} 秒`);
+          saveAndExit(true);
+        }
+        return;
+      }
+
+      // 2. 原地停留 30 秒棺材判定
+      if (Math.abs(player.vx) < 0.1 && player.grounded && !coffin.active) {
+        idleTimer++;
+        if (idleTimer >= 30) {
+          coffin.active = true;
+          coffin.x = player.x - 9;
+          coffin.y = -80;
+        }
+      } else if (Math.abs(player.vx) >= 0.1 || !player.grounded) {
+        idleTimer = 0;
+      }
+
+      // 3. 死神追擊計時（每 45~60 秒觸發 10 秒）
+      if (!reaperActive) {
+        nextReaperIn--;
+        if (nextReaperIn <= 0) {
+          reaperActive = true;
+          reaperTimer = 10;
+          reaperX = player.x - 110;
+          document.getElementById('warningBanner').style.display = 'block';
+        }
+      } else {
+        reaperTimer--;
+        if (reaperTimer <= 0) {
+          reaperActive = false;
+          nextReaperIn = getRandomReaperInterval();
+          document.getElementById('warningBanner').style.display = 'none';
+        }
+      }
+    }, 1000);
+
+    // 遊戲主迴圈 (60 FPS)
+    function update() {
+      if (isGameOver) return;
+
+      // 移動控制
+      player.vx = 0;
+      if (keys['ArrowLeft'] || keys['KeyA']) {
+        player.vx = -player.speed;
+        player.facing = -1;
+        // 死神期間回頭即死
+        if (reaperActive) {
+          triggerDeath("死神追擊期間回頭張望，靈魂被收割！");
+          return;
+        }
+      }
+      if (keys['ArrowRight'] || keys['KeyD']) {
+        player.vx = player.speed;
+        player.facing = 1;
+      }
+
+      // 跳躍控制
+      if ((keys['Space'] || keys['ArrowUp'] || keys['KeyW']) && player.grounded) {
+        if (reaperActive) {
+          triggerDeath("死神追擊期間違規跳躍，被鐮刀斬殺！");
+          return;
+        }
+        player.vy = player.jumpPower;
+        player.grounded = false;
+      }
+
+      // 重力與位置更新
+      player.vy += 0.6;
+      player.x += player.vx;
+      player.y += player.vy;
+
+      // 地板碰撞
+      if (player.y + player.h >= 340) {
+        player.y = 340 - player.h;
+        player.vy = 0;
+        player.grounded = true;
+      }
+
+      // 邊界限制（循環捲動感）
+      if (player.x < 40) player.x = 40;
+      if (player.x > 650) player.x = 650;
+
+      // 棺材墜落更新
+      if (coffin.active) {
+        coffin.y += 14;
+        if (coffin.y + coffin.h >= player.y) {
+          triggerDeath("原地發呆超過 30 秒，被天降棺材活活壓死！");
+          return;
+        }
+      }
+
+      // 死神跟隨更新
+      if (reaperActive) {
+        reaperX = player.x - 95 + Math.sin(Date.now() / 100) * 10;
+      }
+
+      // 隨機生成地面尖刺障礙物（死神期間不生成，避免無解）
+      if (!reaperActive && Math.random() < 0.015) {
+        obstacles.push({ x: 820, y: 315, w: 25, h: 25 });
+      }
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        obstacles[i].x -= (stage === 2 ? 5.5 : 4.2);
+        if (checkCollision(player, obstacles[i])) {
+          triggerDeath("踩到深淵尖刺陷阱！");
+          return;
+        }
+        if (obstacles[i].x < -30) obstacles.splice(i, 1);
+      }
+
+      // 第 2 關魔王火球攻擊
+      if (stage === 2 && boss.active && !reaperActive) {
+        boss.fireTimer++;
+        if (boss.fireTimer > 95) {
+          boss.fireTimer = 0;
+          fireballs.push({ x: boss.x, y: 295, w: 24, h: 24, vx: -6 });
+        }
+      }
+      for (let i = fireballs.length - 1; i >= 0; i--) {
+        fireballs[i].x += fireballs[i].vx;
+        if (checkCollision(player, fireballs[i])) {
+          triggerDeath("被深淵魔王的煉獄火球擊中！");
+          return;
+        }
+        if (fireballs[i].x < -30) fireballs.splice(i, 1);
+      }
+
+      draw();
+      requestAnimationFrame(update);
+    }
+
+    function checkCollision(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 背景血月與氛圍
+      ctx.fillStyle = stage === 2 ? "#2b0909" : "#161624";
+      ctx.beginPath();
+      ctx.arc(680, 80, 45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 地板
+      ctx.fillStyle = "#262636";
+      ctx.fillRect(0, 340, canvas.width, 60);
+      ctx.fillStyle = "#d32f2f";
+      ctx.fillRect(0, 340, canvas.width, 4);
+
+      // 繪製玩家（暗黑瑪利歐）
+      ctx.fillStyle = "#e53935"; // 帽子與上衣
+      ctx.fillRect(player.x, player.y, player.w, player.h);
+      ctx.fillStyle = "#1e88e5"; // 吊帶褲
+      ctx.fillRect(player.x + 4, player.y + 20, player.w - 8, 20);
+      // 眼睛朝向
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(player.facing === 1 ? player.x + 20 : player.x + 4, player.y + 6, 6, 6);
+
+      // 閒置警告條（超過 10 秒顯示頭頂倒數）
+      if (idleTimer >= 10) {
+        ctx.fillStyle = "#ff5252";
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillText(`⚠️ 棺材倒數: ${30 - idleTimer}s`, player.x - 25, player.y - 12);
+      }
+
+      // 繪製墜落棺材
+      if (coffin.active) {
+        ctx.fillStyle = "#4e342e";
+        ctx.fillRect(coffin.x, coffin.y, coffin.w, coffin.h);
+        ctx.strokeStyle = "#ffd54f";
+        ctx.strokeRect(coffin.x + 5, coffin.y + 5, coffin.w - 10, coffin.h - 10);
+      }
+
+      // 繪製死神
+      if (reaperActive) {
+        ctx.fillStyle = "rgba(20, 20, 25, 0.92)";
+        ctx.beginPath();
+        ctx.arc(reaperX + 25, player.y - 10, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(reaperX, player.y + 10, 50, 75);
+        // 死神紅眼與鐮刀
+        ctx.fillStyle = "#ff1744";
+        ctx.fillRect(reaperX + 32, player.y - 14, 6, 4);
+        ctx.strokeStyle = "#cfd8dc";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(reaperX + 45, player.y + 60);
+        ctx.lineTo(reaperX + 55, player.y - 30);
+        ctx.quadraticCurveTo(reaperX + 85, player.y - 25, reaperX + 80, player.y - 5);
+        ctx.stroke();
+      }
+
+      // 繪製尖刺障礙物
+      ctx.fillStyle = "#b0bec5";
+      obstacles.forEach(obs => {
+        ctx.beginPath();
+        ctx.moveTo(obs.x, obs.y + obs.h);
+        ctx.lineTo(obs.x + obs.w / 2, obs.y);
+        ctx.lineTo(obs.x + obs.w, obs.y + obs.h);
+        ctx.fill();
+      });
+
+      // 繪製第 2 關魔王與火球
+      if (stage === 2 && boss.active) {
+        ctx.fillStyle = "#4a148c";
+        ctx.fillRect(boss.x, boss.y, boss.w, boss.h);
+        ctx.fillStyle = "#ffab00"; // 魔王角
+        ctx.fillRect(boss.x + 10, boss.y - 15, 12, 15);
+        ctx.fillRect(boss.x + 48, boss.y - 15, 12, 15);
+        ctx.fillStyle = "#ff1744"; // 魔王雙眼
+        ctx.fillRect(boss.x + 12, boss.y + 25, 14, 8);
+      }
+      ctx.fillStyle = "#ff6d00";
+      fireballs.forEach(fb => {
+        ctx.beginPath();
+        ctx.arc(fb.x + 12, fb.y + 12, 12, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // 寫回 Google Sheet (Update) 並返回大廳
+    async function saveAndExit(isCleared) {
+      isGameOver = true;
+      const finalStageText = isCleared ? "全破通關！" : `第${stage}關 (${stageElapsed}s)`;
+
+      if (playerId !== "GUEST") {
+        try {
+          await fetch(GAS_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "update",
+              id: playerId,
+              stage: finalStageText,
+              deaths: deaths,
+              clearTime: totalPlayTime
+            })
+          });
+        } catch (err) {
+          console.error("存檔失敗", err);
+        }
+      }
+      window.location.href = "index.html";
+    }
+
+    update();
+  </script>
+</body>
+</html>

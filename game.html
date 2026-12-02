@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>闇影瑪利歐：死神與棺材 (8-Bit 生存版)</title>
+  <title>超級闇影瑪利歐：死神與棺材</title>
   <style>
     * { box-sizing: border-box; user-select: none; }
     body {
-      background-color: #090c10;
-      color: #eee;
+      background-color: #0b0e14;
+      color: #fff;
       font-family: 'Courier New', 'Microsoft JhengHei', monospace;
       margin: 0;
       display: flex;
@@ -34,7 +34,7 @@
       padding: 12px 20px;
       border-bottom: 3px solid #333;
       font-weight: bold;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
     }
     canvas {
       display: block;
@@ -48,8 +48,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
-      color: #bbb;
+      font-size: 0.84rem;
+      color: #ccc;
     }
     button {
       background: #c62828;
@@ -68,13 +68,13 @@
       width: 860px;
       height: 440px;
       pointer-events: none;
-      box-shadow: inset 0 0 90px rgba(255, 0, 0, 0.85);
+      box-shadow: inset 0 0 85px rgba(255, 0, 0, 0.85);
       display: none;
-      animation: pulseRed 0.45s infinite alternate;
+      animation: pulseRed 0.5s infinite alternate;
     }
     @keyframes pulseRed {
-      from { box-shadow: inset 0 0 45px rgba(255, 0, 0, 0.4); }
-      to { box-shadow: inset 0 0 120px rgba(255, 0, 0, 0.95); }
+      from { box-shadow: inset 0 0 40px rgba(255, 0, 0, 0.4); }
+      to { box-shadow: inset 0 0 115px rgba(255, 0, 0, 0.95); }
     }
     #warningBanner {
       position: absolute;
@@ -97,19 +97,20 @@
 
   <div class="game-wrapper">
     <div class="hud">
-      <span id="hudPlayer">👤 玩家：載入中</span>
-      <span id="hudStage" style="color:#4fc3f7;">🚩 WORLD 1-1 (3分鐘生存)</span>
+      <span id="hudPlayer">👤 MARIO</span>
+      <span id="hudStage" style="color:#4fc3f7;">🚩 WORLD 1-1 (目標 3 分鐘)</span>
       <span id="hudTime" style="color:#ffd54f;">⏳ 剩餘時間：180s</span>
+      <span id="hudProgress" style="color:#81c784;">📍 進度：0%</span>
       <span id="hudDeaths" style="color:#ff5252;">💀 死亡：0</span>
     </div>
 
     <div id="reaperOverlay"></div>
-    <div id="warningBanner">💀 死神降臨 (5s)！禁止回頭、禁止跳躍，全力向右衝！</div>
+    <div id="warningBanner">💀 死神降臨 (5s)！禁止回頭、禁止跳躍，平穩向前走！</div>
 
     <canvas id="gameCanvas" width="860" height="440"></canvas>
 
     <div class="footer-bar">
-      <span>操作：<b>A / D</b> 移動 ｜ <b>W / 空白鍵</b> 跳躍（踩踏怪物與庫巴頭頂）｜ 原地停滯 <b>20s</b> 棺材降臨</span>
+      <span>操作：<b>A / D</b> 左右移動 ｜ <b>W / 空白鍵</b> 跳躍（頂問號磚吃蘑菇、踩怪物與庫巴）｜ 原地停滯 <b>20s</b> 天降棺材</span>
       <button onclick="saveAndExit(false)">儲存進度並回大廳</button>
     </div>
   </div>
@@ -126,26 +127,26 @@
     const ctx = canvas.getContext('2d');
 
     // ==========================================
-    // 8-Bit 像素精靈圖庫（完全對應簡報美術風格）
+    // 8-Bit 像素精靈圖庫（對應簡報素材）
     // ==========================================
     const PALETTE = {
-      'R': '#d82800', // 瑪利歐紅 / 刺刺龜紅
+      'R': '#d82800', // 瑪利歐紅 / 刺刺龜紅 / 蘑菇紅
       'S': '#fc9838', // 膚色 / 橘黃
-      'B': '#887000', // 頭髮 / 鞋子 / 咖啡
+      'B': '#887000', // 頭髮 / 鞋子 / 栗寶寶
       'O': '#c84c0c', // 磚塊深橘
       'Y': '#fcbc3c', // 金黃 / 問號方塊
       'K': '#000000', // 純黑
       'W': '#fcfcfc', // 純白
-      'G': '#00a800', // 庫巴綠 / 烏龜綠
+      'G': '#00a800', // 水管綠 / 庫巴綠
+      'L': '#80d010', // 水管亮綠
       'C': '#64b0ff', // 碎碎龜冰藍
       'P': '#685888', // 棺材紫
       'D': '#282438', // 棺材深灰紫
-      'M': '#9898a8', // 死神鐮刀銀灰
+      'M': '#9898a8', // 死神鐮刀銀
       'E': '#383848'  // 死神黑袍
     };
 
     const SPRITES = {
-      // 經典 8-Bit 瑪利歐 (12x16)
       mario: [
         "...RRRRR....",
         "..RRRRRRRRR.",
@@ -164,7 +165,20 @@
         ".BBBB..BBBB.",
         "BBBBB..BBBBB"
       ],
-      // 簡報第1頁：黑袍白臉鐮刀死神 (16x16)
+      mushroom: [
+        "....RRRR....",
+        "..RRRRRRRR..",
+        ".RRWWRRWWRR.",
+        "RRWWWWRWWWWR",
+        "RRWWWWRWWWWR",
+        "RRRRRRRRRRRR",
+        "RRWWRRRRWWRR",
+        ".KWWWWWWWWK.",
+        "..KWWKWWWK..",
+        "..KWWKWWWK..",
+        "...KKKKKK...",
+        "............"
+      ],
       reaper: [
         ".....EEEE...MMM.",
         "....EEEEEE.MMMM.",
@@ -183,7 +197,6 @@
         "...EEEE.EEE.....",
         "................"
       ],
-      // 簡報第3頁：黑框紫底金十字棺材 (12x16)
       coffin: [
         "...KKKKKK...",
         "..KDDDDDDK..",
@@ -202,7 +215,6 @@
         "...KKKKKK...",
         "............"
       ],
-      // 簡報第2頁：庫巴 Bowser Boss (16x16)
       bowser: [
         "....GGGG........",
         "...GWWWWG.......",
@@ -221,7 +233,6 @@
         "...SSSS..SSSS...",
         "................"
       ],
-      // 簡報第1頁：栗寶寶 Goomba (12x12)
       goomba: [
         "....BBBB....",
         "...BBBBBB...",
@@ -236,7 +247,6 @@
         ".KKKK..KKKK.",
         "KKKKK..KKKKK"
       ],
-      // 簡報第2頁：刺刺龜 Spiny (12x10)
       spiny: [
         ".....W......",
         "..W..S..W...",
@@ -249,7 +259,6 @@
         "SSS......SSS",
         "............"
       ],
-      // 簡報第2頁：碎碎龜 Dry Bones (10x14)
       drybones: [
         "...WWWW...",
         "..WWKWWC..",
@@ -266,7 +275,6 @@
         "..WWW.WWW.",
         ".........."
       ],
-      // 簡報第2頁：橫向火球 (12x6)
       fireball: [
         "..RRRRRR....",
         ".RYYYYYYRRR.",
@@ -275,7 +283,6 @@
         ".RYYYYYYRRR.",
         "..RRRRRR...."
       ],
-      // 簡報第1頁：問號磚塊 (12x12)
       qblock: [
         "KKKKKKKKKKKK",
         "KYYYYYYYYYYK",
@@ -288,6 +295,34 @@
         "KYYYYYYYYYYK",
         "KYKYYKKYYKYK",
         "KYYYYYYYYYYK",
+        "KKKKKKKKKKKK"
+      ],
+      usedblock: [
+        "KKKKKKKKKKKK",
+        "KBBBBBBBBBBK",
+        "KBKBBBBBBKBK",
+        "KBBBBBBBBBBK",
+        "KBBBBBBBBBBK",
+        "KBBBBBBBBBBK",
+        "KBBBBBBBBBBK",
+        "KBBBBBBBBBBK",
+        "KBBBBBBBBBBK",
+        "KBKBBBBBBKBK",
+        "KBBBBBBBBBBK",
+        "KKKKKKKKKKKK"
+      ],
+      brick: [
+        "OOOOOOKOOOOO",
+        "OOOOOOKOOOOO",
+        "OOOOOOKOOOOO",
+        "KKKKKKKKKKKK",
+        "KOOOOOOOOOOK",
+        "KOOOOOOOOOOK",
+        "KOOOOOOOOOOK",
+        "KKKKKKKKKKKK",
+        "OOOOOOKOOOOO",
+        "OOOOOOKOOOOO",
+        "OOOOOOKOOOOO",
         "KKKKKKKKKKKK"
       ]
     };
@@ -315,7 +350,7 @@
 
     // 簡易 8-Bit 音效
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playTone(freq, type, duration, vol = 0.12) {
+    function playTone(freq, type, duration, vol = 0.1) {
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -329,7 +364,9 @@
       osc.stop(audioCtx.currentTime + duration);
     }
 
-    // 關卡與規則狀態
+    // ==========================================
+    // 關卡與世界地圖生成（經典橫向捲軸瑪利歐節奏）
+    // ==========================================
     let stage = 1;
     let stageMinDuration = 180; // 第1關 3 分鐘
     let stageElapsed = 0;
@@ -337,41 +374,104 @@
     let deaths = 0;
     let isGameOver = false;
     let screenShake = 0;
-    let bgScroll = 0;
 
     // 玩家
     const player = {
-      x: 130, y: 320, w: 36, h: 48,
-      vx: 0, vy: 0, speed: 4.8, jumpPower: -13.2,
-      grounded: false, facing: 1
+      x: 100, y: 310, w: 33, h: 44,
+      vx: 0, vy: 0, speed: 3.6, jumpPower: -12.6,
+      grounded: false, facing: 1, isBig: false, invuln: 0
     };
 
-    // 問號磚塊平台
-    const blocks = [
-      { x: 250, y: 265, w: 36, h: 36 },
-      { x: 286, y: 265, w: 36, h: 36 },
-      { x: 470, y: 225, w: 36, h: 36 },
-      { x: 506, y: 225, w: 36, h: 36 }
-    ];
+    let cameraX = 0;
+    let levelLength = 14400;
+    let platforms = [];
+    let enemies = [];
+    let mushrooms = [];
+    let fireballs = [];
+    let checkpointX = 100;
 
     // 規則1：原地停留 20 秒天降棺材
     let idleTimer = 0;
     let coffin = { active: false, x: 0, y: -100, w: 48, h: 64 };
 
-    // 規則2 & 3：每 30~45 秒出現死神，持續 5 秒
+    // 規則2 & 3：每 30~45 秒出現死神，持續 5 秒（禁回頭、禁跳躍）
     let nextReaperIn = getRandomReaperInterval();
     let reaperActive = false;
     let reaperTimer = 0;
-    let reaperX = -80;
+    let reaperX = 0;
 
-    // 規則4：第2關庫巴 Boss（血量 14 滴）
+    // 規則4：第2關庫巴 Boss（14 滴血）
     let boss = {
-      active: false, x: 700, y: 258, w: 96, h: 96,
-      hp: 14, maxHp: 14, fireTimer: 0, hurtFlash: 0
+      active: false, x: 0, y: 274, w: 96, h: 96,
+      hp: 14, maxHp: 14, fireTimer: 0, hurtFlash: 0, startX: 0
     };
 
-    let enemies = [];
-    let fireballs = [];
+    function getRandomReaperInterval() {
+      return Math.floor(Math.random() * 16) + 30; // 30 ~ 45 秒
+    }
+
+    function buildLevel(stageNum) {
+      platforms = [];
+      enemies = [];
+      mushrooms = [];
+      fireballs = [];
+
+      levelLength = stageNum === 1 ? 14400 : 21600;
+      const segWidth = 720;
+      const totalSegs = Math.floor(levelLength / segWidth);
+
+      for (let s = 0; s < totalSegs; s++) {
+        const baseX = s * segWidth;
+        const isStartZone = (s === 0);
+        const isEndZone = (s >= totalSegs - 2);
+
+        if (isStartZone || isEndZone || s % 4 !== 3) {
+          platforms.push({ type: 'ground', x: baseX, y: 370, w: segWidth, h: 70 });
+        } else {
+          platforms.push({ type: 'ground', x: baseX, y: 370, w: 300, h: 70 });
+          platforms.push({ type: 'ground', x: baseX + 396, y: 370, w: segWidth - 396, h: 70 });
+        }
+
+        if (isStartZone || isEndZone) continue;
+
+        const rowY = 250;
+        platforms.push({ type: 'brick', x: baseX + 160, y: rowY, w: 36, h: 36 });
+        platforms.push({ type: 'qblock', x: baseX + 196, y: rowY, w: 36, h: 36, used: false, hasMushroom: (s % 2 === 1) });
+        platforms.push({ type: 'brick', x: baseX + 232, y: rowY, w: 36, h: 36 });
+        platforms.push({ type: 'qblock', x: baseX + 268, y: rowY, w: 36, h: 36, used: false, hasMushroom: false });
+
+        if (s % 2 === 0) {
+          platforms.push({ type: 'pipe', x: baseX + 460, y: 306, w: 56, h: 64 });
+        }
+
+        if (stageNum === 1) {
+          enemies.push({
+            type: 'goomba', x: baseX + 360, y: 334, w: 36, h: 36,
+            vx: -1.4, minX: baseX + 60, maxX: baseX + 420
+          });
+        } else {
+          const isSpiny = (s % 3 === 0);
+          enemies.push({
+            type: isSpiny ? 'spiny' : 'drybones',
+            x: baseX + 360, y: isSpiny ? 340 : 328, w: 36, h: isSpiny ? 30 : 42,
+            vx: -1.7, minX: baseX + 60, maxX: baseX + 420
+          });
+        }
+      }
+
+      if (stageNum === 2) {
+        boss.active = true;
+        boss.hp = 14;
+        boss.startX = levelLength - 360;
+        boss.x = boss.startX;
+        boss.y = 274;
+        platforms.push({ type: 'brick', x: levelLength - 680, y: 255, w: 36, h: 36 });
+        platforms.push({ type: 'brick', x: levelLength - 644, y: 255, w: 36, h: 36 });
+        platforms.push({ type: 'brick', x: levelLength - 608, y: 255, w: 36, h: 36 });
+      } else {
+        boss.active = false;
+      }
+    }
 
     const keys = {};
     window.addEventListener('keydown', e => {
@@ -380,21 +480,24 @@
     });
     window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-    function getRandomReaperInterval() {
-      return Math.floor(Math.random() * 16) + 30; // 30 ~ 45 秒
-    }
-
     function triggerDeath(reason) {
       deaths++;
       screenShake = 16;
-      playTone(110, 'sawtooth', 0.4, 0.22);
+      playTone(110, 'sawtooth', 0.4, 0.2);
       document.getElementById('hudDeaths').textContent = `💀 死亡：${deaths}`;
-      alert(`💀 GAME OVER！【死因：${reason}】\n按確定在此關卡重生！`);
-      resetPlayerPosition();
+      alert(`💀 GAME OVER！【死因：${reason}】\n將從最近的存檔點復活繼續闖關！`);
+      respawnAtCheckpoint();
     }
 
-    function resetPlayerPosition() {
-      player.x = 130; player.y = 320; player.vx = 0; player.vy = 0;
+    function respawnAtCheckpoint() {
+      player.x = checkpointX;
+      player.y = 280;
+      player.vx = 0;
+      player.vy = 0;
+      player.isBig = false;
+      player.w = 33;
+      player.h = 44;
+      player.invuln = 90;
       idleTimer = 0;
       coffin.active = false;
       reaperActive = false;
@@ -402,66 +505,46 @@
       nextReaperIn = getRandomReaperInterval();
       document.getElementById('warningBanner').style.display = 'none';
       document.getElementById('reaperOverlay').style.display = 'none';
-      enemies = [];
       fireballs = [];
-      if (stage === 2) {
-        boss.hp = 14;
-        boss.x = 700;
-      }
+      if (stage === 2) boss.hp = 14;
     }
 
-    // 每秒生存計時器
+    // 每秒生存與機制計時器
     setInterval(() => {
       if (isGameOver) return;
       stageElapsed++;
       totalPlayTime++;
 
+      if (player.grounded && player.x > checkpointX + 2800 && player.x < levelLength - 1200) {
+        checkpointX = player.x;
+      }
+
       const remaining = Math.max(0, stageMinDuration - stageElapsed);
+      const pct = Math.min(100, Math.floor((player.x / (levelLength - 350)) * 100));
+      document.getElementById('hudProgress').textContent = `📍 進度：${pct}%`;
+
       if (stage === 1) {
-        document.getElementById('hudTime').textContent = `⏳ 剩餘時間：${remaining}s`;
+        document.getElementById('hudTime').textContent = `⏳ 目標時間：${remaining}s`;
       } else {
-        const tStr = remaining > 0 ? `剩餘 ${remaining}s` : `延長死鬥 (${stageElapsed}s)`;
-        document.getElementById('hudTime').textContent = `⏳ ${tStr} ｜ 🐢 庫巴血量：${boss.hp}/14`;
+        const tStr = remaining > 0 ? `目標 ${remaining}s` : `延長死鬥 (${stageElapsed}s)`;
+        document.getElementById('hudTime').textContent = `⏳ ${tStr} ｜ 🐢 庫巴：${boss.hp}/14`;
       }
 
-      // 第 1 關 3 分鐘過關
-      if (stage === 1 && stageElapsed >= stageMinDuration) {
-        playTone(523, 'square', 0.35, 0.18);
-        alert("🚩 抵達終點旗杆！成功存活 3 分鐘通過 WORLD 1-1！\n即將進入 WORLD 2-2 魔王城（至少 5 分鐘＋擊敗 14 滴血庫巴）！");
-        stage = 2;
-        stageMinDuration = 300; // 5 分鐘
-        stageElapsed = 0;
-        boss.active = true;
-        boss.hp = 14;
-        document.getElementById('hudStage').textContent = "🔥 WORLD 2-2 (5分鐘魔王戰)";
-        resetPlayerPosition();
-        return;
-      }
-
-      // 第 2 關 5 分鐘且庫巴 0 血通關
-      if (stage === 2 && stageElapsed >= stageMinDuration && boss.hp <= 0) {
-        isGameOver = true;
-        playTone(659, 'square', 0.5, 0.22);
-        alert(`🏆 恭喜破關！你撐滿 5 分鐘並擊敗 14 滴血庫巴！\n總死亡：${deaths} 次｜總耗時：${totalPlayTime} 秒`);
-        saveAndExit(true);
-        return;
-      }
-
-      // 規則1：原地停留 20 秒天降棺材
-      if (Math.abs(player.vx) < 0.1 && player.grounded && !coffin.active) {
+      // 規則1：原地停留 20 秒被棺材砸死（第 10 秒出現警告）
+      if (Math.abs(player.vx) < 0.05 && player.grounded && !coffin.active) {
         idleTimer++;
-        if (idleTimer >= 10) playTone(240, 'sine', 0.08, 0.06);
+        if (idleTimer >= 10) playTone(230, 'sine', 0.08, 0.06);
         if (idleTimer >= 20) {
           coffin.active = true;
           coffin.x = player.x - 6;
           coffin.y = -80;
-          playTone(95, 'sawtooth', 0.3, 0.2);
+          playTone(90, 'sawtooth', 0.3, 0.2);
         }
       } else {
         idleTimer = 0;
       }
 
-      // 規則2 & 3：每 30~45 秒出現死神，持續 5 秒
+      // 規則2 & 3：每 30~45 秒出現死神，持續 5 秒（禁回頭、禁跳躍）
       if (!reaperActive) {
         nextReaperIn--;
         if (nextReaperIn <= 0) {
@@ -475,7 +558,7 @@
       } else {
         reaperTimer--;
         document.getElementById('warningBanner').textContent =
-          `💀 死神降臨 (${reaperTimer}s)！禁止回頭、禁止跳躍，全力向右衝！`;
+          `💀 死神降臨 (${reaperTimer}s)！禁止回頭、禁止跳躍，平穩向前走！`;
         if (reaperTimer <= 0) {
           reaperActive = false;
           nextReaperIn = getRandomReaperInterval();
@@ -488,22 +571,22 @@
     function update() {
       if (isGameOver) return;
       if (screenShake > 0) screenShake--;
+      if (player.invuln > 0) player.invuln--;
       if (boss.hurtFlash > 0) boss.hurtFlash--;
 
       // 水平移動
       player.vx = 0;
       if (keys['ArrowLeft'] || keys['KeyA']) {
-        player.vx = -player.speed;
-        player.facing = -1;
         if (reaperActive) {
-          triggerDeath("死神在身後時違規回頭，被鐮刀收割！");
+          triggerDeath("死神在身後時違規回頭，遭到鐮刀收割！");
           return;
         }
+        player.vx = -player.speed;
+        player.facing = -1;
       }
       if (keys['ArrowRight'] || keys['KeyD']) {
         player.vx = player.speed;
         player.facing = 1;
-        bgScroll -= 2.5;
       }
 
       // 跳躍
@@ -514,37 +597,79 @@
         }
         player.vy = player.jumpPower;
         player.grounded = false;
-        playTone(380, 'square', 0.1, 0.08);
+        playTone(370, 'square', 0.1, 0.08);
       }
 
-      player.vy += 0.65;
       player.x += player.vx;
+      if (player.x < cameraX + 10) player.x = cameraX + 10;
+      if (player.x > levelLength - 120) player.x = levelLength - 120;
+
+      platforms.forEach(p => {
+        if (checkCollision(player, p)) {
+          if (player.vx > 0) player.x = p.x - player.w;
+          else if (player.vx < 0) player.x = p.x + p.w;
+        }
+      });
+
+      player.vy += 0.62;
       player.y += player.vy;
       player.grounded = false;
 
-      // 問號磚塊站立碰撞
-      if (player.vy >= 0) {
-        blocks.forEach(b => {
-          if (player.x + player.w > b.x + 4 && player.x < b.x + b.w - 4 &&
-              player.y + player.h >= b.y && player.y + player.h <= b.y + 16) {
-            player.y = b.y - player.h;
+      platforms.forEach(p => {
+        if (checkCollision(player, p)) {
+          if (player.vy > 0) {
+            player.y = p.y - player.h;
             player.vy = 0;
             player.grounded = true;
+          } else if (player.vy < 0) {
+            player.y = p.y + p.h;
+            player.vy = 0;
+            if (p.type === 'qblock' && !p.used) {
+              p.used = true;
+              playTone(580, 'square', 0.15, 0.12);
+              if (p.hasMushroom) {
+                mushrooms.push({ x: p.x + 2, y: p.y - 32, w: 32, h: 32, vx: 1.5, vy: 0 });
+              }
+            }
+          }
+        }
+      });
+
+      if (player.y > 460) {
+        triggerDeath("失足掉入深淵坑洞！");
+        return;
+      }
+
+      const targetCam = player.x - 280;
+      if (targetCam > cameraX) {
+        cameraX = Math.min(targetCam, levelLength - canvas.width);
+      }
+
+      // 超級蘑菇
+      for (let i = mushrooms.length - 1; i >= 0; i--) {
+        const m = mushrooms[i];
+        m.vy += 0.5;
+        m.x += m.vx;
+        m.y += m.vy;
+        platforms.forEach(p => {
+          if (checkCollision(m, p) && m.vy > 0) {
+            m.y = p.y - m.h;
+            m.vy = 0;
           }
         });
+        if (checkCollision(player, m)) {
+          playTone(660, 'triangle', 0.25, 0.15);
+          if (!player.isBig) {
+            player.isBig = true;
+            player.y -= 12;
+            player.w = 40;
+            player.h = 56;
+          }
+          mushrooms.splice(i, 1);
+        }
       }
 
-      // 地面碰撞 (y = 370)
-      if (player.y + player.h >= 370) {
-        player.y = 370 - player.h;
-        player.vy = 0;
-        player.grounded = true;
-      }
-
-      if (player.x < 30) player.x = 30;
-      if (player.x > 650) player.x = 650;
-
-      // 棺材墜落
+      // 棺材墜落判定
       if (coffin.active) {
         coffin.y += 16;
         if (coffin.y + coffin.h >= player.y + 8) {
@@ -553,89 +678,135 @@
         }
       }
 
-      // 死神緊跟身後
+      // 死神緊跟在玩家背後（5 秒）
       if (reaperActive) {
-        reaperX = player.x - 86 + Math.sin(Date.now() / 70) * 6;
+        reaperX = player.x - 84 + Math.sin(Date.now() / 80) * 6;
       }
 
-      // 小怪生成（死神出現前後暫停生成防無解）
-      if (!reaperActive && nextReaperIn > 3 && Math.random() < 0.013) {
-        if (stage === 1) {
-          enemies.push({ type: 'goomba', x: 870, y: 334, w: 36, h: 36, vx: -3.5 });
-        } else {
-          const isSpiny = Math.random() < 0.45;
-          enemies.push({
-            type: isSpiny ? 'spiny' : 'drybones',
-            x: 870, y: isSpiny ? 340 : 328, w: 36, h: isSpiny ? 30 : 42, vx: -4.2
-          });
-        }
-      }
-
-      // 小怪移動與踩踏判定
+      // 怪物巡邏與踩踏判定
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
+        if (Math.abs(e.x - player.x) > 950) continue;
+
         e.x += e.vx;
+        if (e.x <= e.minX || e.x >= e.maxX) e.vx *= -1;
+
         if (checkCollision(player, e)) {
           const isStomping = player.vy > 0 && (player.y + player.h - player.vy) <= e.y + 18;
           if (isStomping && e.type !== 'spiny') {
             player.vy = -10.5;
-            playTone(500, 'square', 0.1, 0.1);
+            playTone(480, 'square', 0.1, 0.1);
             enemies.splice(i, 1);
             continue;
-          } else {
-            const name = e.type === 'goomba' ? '栗寶寶' : (e.type === 'spiny' ? '刺刺龜' : '碎碎龜');
-            triggerDeath(`撞上${name}！`);
-            return;
+          } else if (player.invuln <= 0) {
+            if (player.isBig) {
+              player.isBig = false;
+              player.w = 33;
+              player.h = 44;
+              player.invuln = 90;
+              playTone(200, 'sawtooth', 0.2, 0.15);
+            } else {
+              const name = e.type === 'goomba' ? '栗寶寶' : (e.type === 'spiny' ? '刺刺龜' : '碎碎龜');
+              triggerDeath(`被${name}撞死！`);
+              return;
+            }
           }
         }
-        if (e.x < -50) enemies.splice(i, 1);
+      }
+
+      // 第 1 關終點旗杆過關判定
+      if (stage === 1 && player.x >= levelLength - 320) {
+        if (stageElapsed < stageMinDuration) {
+          player.x = levelLength - 320;
+        } else {
+          playTone(523, 'square', 0.4, 0.2);
+          alert("🚩 摸到終點旗杆並撐滿 3 分鐘，通過 WORLD 1-1！\n即將進入 WORLD 2-2 魔王城（至少 5 分鐘＋擊敗 14 滴血庫巴）！");
+          stage = 2;
+          stageMinDuration = 300;
+          stageElapsed = 0;
+          checkpointX = 100;
+          cameraX = 0;
+          document.getElementById('hudStage').textContent = "🔥 WORLD 2-2 (目標 5 分鐘)";
+          buildLevel(2);
+          respawnAtCheckpoint();
+          return;
+        }
       }
 
       // 第 2 關庫巴 Boss 邏輯（14 滴血）
       if (stage === 2 && boss.active && boss.hp > 0) {
-        boss.x = 695 + Math.sin(Date.now() / 600) * 35;
-        boss.y = 274 + Math.cos(Date.now() / 400) * 14;
+        if (Math.abs(player.x - boss.x) < 820) {
+          boss.x = boss.startX + Math.sin(Date.now() / 650) * 90;
 
-        if (!reaperActive && nextReaperIn > 3) {
-          boss.fireTimer++;
-          if (boss.fireTimer > 95) {
-            boss.fireTimer = 0;
-            fireballs.push({ x: boss.x - 20, y: boss.y + 38, w: 48, h: 24, vx: -5.4 });
-            playTone(170, 'sawtooth', 0.14, 0.08);
-          }
-        }
-
-        if (checkCollision(player, boss)) {
-          const isStomping = player.vy > 0 && (player.y + player.h - player.vy) <= boss.y + 28;
-          if (isStomping) {
-            boss.hp = Math.max(0, boss.hp - 1);
-            boss.hurtFlash = 14;
-            player.vy = -13.5;
-            player.x -= 85;
-            screenShake = 10;
-            playTone(540, 'square', 0.18, 0.18);
-
-            if (boss.hp === 0 && stageElapsed >= stageMinDuration) {
-              isGameOver = true;
-              alert(`🏆 傳奇通關！擊殺 14 滴血庫巴並存活滿 5 分鐘！\n總死亡：${deaths} 次｜總耗時：${totalPlayTime} 秒`);
-              saveAndExit(true);
-              return;
+          if (!reaperActive && nextReaperIn > 3) {
+            boss.fireTimer++;
+            if (boss.fireTimer > 105) {
+              boss.fireTimer = 0;
+              fireballs.push({ x: boss.x - 20, y: boss.y + 42, w: 48, h: 24, vx: -4.8 });
+              playTone(170, 'sawtooth', 0.14, 0.08);
             }
-          } else {
-            triggerDeath("正面撞上庫巴！必須跳起來踩踏頭頂才能扣血！");
-            return;
+          }
+
+          if (checkCollision(player, boss)) {
+            const isStomping = player.vy > 0 && (player.y + player.h - player.vy) <= boss.y + 28;
+            if (isStomping) {
+              boss.hp = Math.max(0, boss.hp - 1);
+              boss.hurtFlash = 14;
+              player.vy = -13;
+              player.x -= 90;
+              screenShake = 10;
+              playTone(540, 'square', 0.18, 0.18);
+
+              if (boss.hp === 0 && stageElapsed >= stageMinDuration) {
+                isGameOver = true;
+                alert(`🏆 恭喜破關！擊敗 14 滴血庫巴並存活滿 5 分鐘！\n總死亡：${deaths} 次｜總耗時：${totalPlayTime} 秒`);
+                saveAndExit(true);
+                return;
+              }
+            } else if (player.invuln <= 0) {
+              if (player.isBig) {
+                player.isBig = false;
+                player.w = 33;
+                player.h = 44;
+                player.invuln = 90;
+                player.x -= 70;
+                playTone(200, 'sawtooth', 0.2, 0.15);
+              } else {
+                triggerDeath("正面撞上庫巴！必須跳起來踩踏頭頂才能扣血！");
+                return;
+              }
+            }
           }
         }
       }
 
-      // 庫巴噴射火焰更新
+      if (stage === 2 && boss.hp <= 0 && stageElapsed >= stageMinDuration) {
+        isGameOver = true;
+        alert(`🏆 恭喜破關！擊敗 14 滴血庫巴並撐滿 5 分鐘！\n總死亡：${deaths} 次｜總耗時：${totalPlayTime} 秒`);
+        saveAndExit(true);
+        return;
+      }
+
+      // 庫巴火球更新
       for (let i = fireballs.length - 1; i >= 0; i--) {
         fireballs[i].x += fireballs[i].vx;
         if (checkCollision(player, fireballs[i])) {
-          triggerDeath("被庫巴的火焰彈燒焦！");
-          return;
+          if (player.invuln <= 0) {
+            if (player.isBig) {
+              player.isBig = false;
+              player.w = 33;
+              player.h = 44;
+              player.invuln = 90;
+              fireballs.splice(i, 1);
+              playTone(200, 'sawtooth', 0.2, 0.15);
+              continue;
+            } else {
+              triggerDeath("被庫巴的火焰彈燒焦！");
+              return;
+            }
+          }
         }
-        if (fireballs[i].x < -60) fireballs.splice(i, 1);
+        if (fireballs[i].x < cameraX - 80) fireballs.splice(i, 1);
       }
 
       draw();
@@ -652,60 +823,106 @@
         ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
       }
 
-      // 1. 背景色（還原簡報深青藍底色，第2關轉暗黑魔王城）
       ctx.fillStyle = stage === 1 ? "#145374" : "#121218";
-      ctx.fillRect(0, 0, canvas.width, 370);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // 遠景紅磚城堡與終點旗杆裝飾（簡報第1頁元素）
-      if (stage === 1) {
-        drawCastleAndFlag();
+      ctx.fillStyle = stage === 1 ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.05)";
+      for (let i = 0; i < 12; i++) {
+        const cx = ((i * 340 - cameraX * 0.3) % 1400 + 1400) % 1400 - 150;
+        ctx.fillRect(cx, 70 + (i % 3) * 35, 76, 22);
+        ctx.fillRect(cx + 14, 58 + (i % 3) * 35, 48, 14);
       }
 
-      // 2. 經典紅磚地面
-      ctx.fillStyle = stage === 1 ? "#c84c0c" : "#455a64";
-      ctx.fillRect(0, 370, canvas.width, 70);
-      ctx.strokeStyle = "#000";
-      ctx.lineWidth = 2;
-      for (let x = (bgScroll % 36); x < canvas.width; x += 36) {
-        ctx.strokeRect(x, 370, 36, 35);
-        ctx.strokeRect(x - 18, 405, 36, 35);
-      }
+      ctx.translate(-cameraX, 0);
 
-      // 3. 問號磚塊平台
-      blocks.forEach(b => {
-        drawSprite(ctx, SPRITES.qblock, b.x, b.y, 3);
+      platforms.forEach(p => {
+        if (p.x + p.w < cameraX - 50 || p.x > cameraX + canvas.width + 50) return;
+        if (p.type === 'ground') {
+          ctx.fillStyle = stage === 1 ? "#c84c0c" : "#455a64";
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+          ctx.strokeStyle = "#000";
+          ctx.lineWidth = 2;
+          for (let bx = p.x; bx < p.x + p.w; bx += 36) {
+            ctx.strokeRect(bx, p.y, 36, 35);
+            ctx.strokeRect(bx, p.y + 35, 36, 35);
+          }
+        } else if (p.type === 'qblock') {
+          drawSprite(ctx, p.used ? SPRITES.usedblock : SPRITES.qblock, p.x, p.y, 3);
+        } else if (p.type === 'brick') {
+          drawSprite(ctx, SPRITES.brick, p.x, p.y, 3);
+        } else if (p.type === 'pipe') {
+          ctx.fillStyle = "#00a800";
+          ctx.fillRect(p.x + 4, p.y + 18, p.w - 8, p.h - 18);
+          ctx.fillRect(p.x, p.y, p.w, 18);
+          ctx.fillStyle = "#80d010";
+          ctx.fillRect(p.x + 8, p.y + 2, 8, p.h - 2);
+          ctx.strokeStyle = "#000";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(p.x, p.y, p.w, 18);
+          ctx.strokeRect(p.x + 4, p.y + 18, p.w - 8, p.h - 18);
+        }
       });
 
-      // 4. 玩家瑪利歐
-      drawSprite(ctx, SPRITES.mario, player.x, player.y, 3, player.facing === -1);
+      if (stage === 1) {
+        const goalX = levelLength - 300;
+        ctx.fillStyle = "#76ff03";
+        ctx.fillRect(goalX, 150, 5, 220);
+        ctx.fillStyle = "#00c853";
+        ctx.beginPath();
+        ctx.arc(goalX + 2.5, 145, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.moveTo(goalX, 160);
+        ctx.lineTo(goalX - 40, 178);
+        ctx.lineTo(goalX, 196);
+        ctx.fill();
 
-      // 頭頂停滯 20 秒棺材警告
-      if (idleTimer >= 5) {
+        ctx.fillStyle = "#b83800";
+        ctx.fillRect(goalX + 60, 260, 110, 110);
+        ctx.fillRect(goalX + 82, 220, 66, 40);
+        ctx.fillStyle = "#000";
+        ctx.fillRect(goalX + 102, 315, 26, 55);
+        ctx.fillRect(goalX + 92, 235, 14, 18);
+        ctx.fillRect(goalX + 124, 235, 14, 18);
+
+        if (player.x >= levelLength - 340 && stageElapsed < stageMinDuration) {
+          ctx.fillStyle = "#ffd54f";
+          ctx.font = "bold 15px monospace";
+          ctx.fillText(`⏳ 城堡大門將於 ${stageMinDuration - stageElapsed}s 後開啟！（請保持走動防棺材）`, goalX - 260, 125);
+        }
+      }
+
+      mushrooms.forEach(m => drawSprite(ctx, SPRITES.mushroom, m.x, m.y, 2.7));
+
+      if (player.invuln === 0 || Math.floor(player.invuln / 5) % 2 === 0) {
+        const scale = player.isBig ? 3.5 : 2.8;
+        drawSprite(ctx, SPRITES.mario, player.x, player.y, scale, player.facing === -1);
+      }
+
+      // 頭頂停滯 20 秒棺材倒數警告（第 10 秒開始提示）
+      if (idleTimer >= 10) {
         const leftSec = Math.max(0, 20 - idleTimer);
         ctx.fillStyle = leftSec <= 5 ? "#ff1744" : "#fcbc3c";
         ctx.font = "bold 14px monospace";
         ctx.fillText(`⚰️ 棺材倒數：${leftSec}s`, player.x - 28, player.y - 12);
       }
 
-      // 5. 天降黑紫金十字棺材
       if (coffin.active) {
         drawSprite(ctx, SPRITES.coffin, coffin.x, coffin.y, 4);
       }
 
-      // 6. 死神
       if (reaperActive) {
         drawSprite(ctx, SPRITES.reaper, reaperX, player.y - 16, 4);
       }
 
-      // 7. 敵人（栗寶寶 / 刺刺龜 / 碎碎龜）
       enemies.forEach(e => {
-        drawSprite(ctx, SPRITES[e.type], e.x, e.y, 3);
+        if (e.x + e.w < cameraX - 50 || e.x > cameraX + canvas.width + 50) return;
+        drawSprite(ctx, SPRITES[e.type], e.x, e.y, 3, e.vx > 0);
       });
 
-      // 8. 第 2 關庫巴 Boss（14 滴血）
       if (stage === 2 && boss.active) {
         if (boss.hp > 0) {
-          // 14 滴血血條
           const barW = 112;
           ctx.fillStyle = "#000";
           ctx.fillRect(boss.x - 8, boss.y - 26, barW, 14);
@@ -716,47 +933,17 @@
           ctx.fillStyle = "#fff";
           ctx.font = "bold 11px monospace";
           ctx.fillText(`BOWSER ${boss.hp}/14`, boss.x + 6, boss.y - 15);
-
           drawSprite(ctx, SPRITES.bowser, boss.x, boss.y, 6, false, boss.hurtFlash > 0);
         } else {
           ctx.fillStyle = "#66bb6a";
           ctx.font = "bold 16px monospace";
-          ctx.fillText("🎉 庫巴已擊敗！撐完剩餘時間即過關！", boss.x - 220, boss.y + 40);
+          ctx.fillText("🎉 庫巴已擊敗！撐完剩餘時間即過關！", boss.x - 160, boss.y + 40);
         }
       }
 
-      // 9. 庫巴噴射火球
-      fireballs.forEach(fb => {
-        drawSprite(ctx, SPRITES.fireball, fb.x, fb.y, 4);
-      });
+      fireballs.forEach(fb => drawSprite(ctx, SPRITES.fireball, fb.x, fb.y, 4));
 
       ctx.restore();
-    }
-
-    function drawCastleAndFlag() {
-      // 背景終點旗杆
-      ctx.fillStyle = "#76ff03";
-      ctx.fillRect(720, 170, 4, 200);
-      ctx.fillStyle = "#00c853";
-      ctx.beginPath();
-      ctx.arc(722, 166, 7, 0, Math.PI * 2);
-      ctx.fill();
-      // 白旗
-      ctx.fillStyle = "#fff";
-      ctx.beginPath();
-      ctx.moveTo(720, 180);
-      ctx.lineTo(685, 195);
-      ctx.lineTo(720, 210);
-      ctx.fill();
-
-      // 背景紅磚城堡
-      ctx.fillStyle = "#b83800";
-      ctx.fillRect(755, 270, 90, 100);
-      ctx.fillRect(772, 235, 56, 35);
-      ctx.fillStyle = "#000";
-      ctx.fillRect(788, 320, 24, 50); // 城堡大門
-      ctx.fillRect(780, 248, 12, 16);
-      ctx.fillRect(808, 248, 12, 16);
     }
 
     async function saveAndExit(isCleared) {
@@ -781,6 +968,7 @@
       window.location.href = "index.html";
     }
 
+    buildLevel(1);
     update();
   </script>
 </body>

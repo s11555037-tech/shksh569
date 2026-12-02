@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>超級闇影瑪利歐：死神與棺材 (精緻重製版)</title>
+  <title>超級闇影瑪利歐：死神與棺材 (BGM＋完整物理版)</title>
   <style>
     * { box-sizing: border-box; user-select: none; }
     body {
-      background: radial-gradient(circle at top, #1a1f2c 0%, #07090d 100%);
+      background: radial-gradient(circle at top, #1b2130 0%, #07090e 100%);
       color: #f0f0f0;
       font-family: 'Segoe UI', 'Microsoft JhengHei', monospace;
       margin: 0;
@@ -23,13 +23,13 @@
       width: 908px;
       border: 4px solid #2b3040;
       border-radius: 12px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(216, 40, 0, 0.18);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(216, 40, 0, 0.2);
       background: #101218;
       overflow: hidden;
     }
     .hud-bar {
       display: grid;
-      grid-template-columns: 1.2fr 1.2fr 1.3fr 0.9fr 0.8fr;
+      grid-template-columns: 1.15fr 1.2fr 1.35fr 0.95fr 0.8fr;
       align-items: center;
       gap: 8px;
       background: linear-gradient(180deg, #1b1e29 0%, #11131b 100%);
@@ -37,7 +37,6 @@
       border-bottom: 2px solid #2e3446;
       font-size: 0.9rem;
       font-weight: 700;
-      letter-spacing: 0.3px;
     }
     .hud-item { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .canvas-stage {
@@ -60,20 +59,20 @@
       background: #12151f;
       padding: 10px 16px;
       border-top: 2px solid #2e3446;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: #b8c0d4;
       gap: 10px;
     }
-    .btn-group { display: flex; gap: 8px; flex-wrap: nowrap; }
+    .btn-group { display: flex; gap: 7px; flex-wrap: nowrap; }
     button {
       background: #2b3245;
       color: #fff;
       border: 1px solid #48536e;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 6px;
       cursor: pointer;
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       transition: transform 0.1s, background 0.15s;
     }
     button:hover { background: #3e4863; transform: translateY(-1px); }
@@ -84,7 +83,6 @@
     button.btn-exit { background: #8e1c1c; border-color: #ef5350; }
     button.btn-exit:hover { background: #b71c1c; }
 
-    /* 死神壓迫紅框特效 */
     #reaperVignette {
       position: absolute;
       inset: 0;
@@ -98,8 +96,6 @@
       from { box-shadow: inset 0 0 50px rgba(220, 0, 0, 0.45); }
       to { box-shadow: inset 0 0 135px rgba(255, 0, 0, 0.95); }
     }
-
-    /* 上方浮動警報橫幅 */
     #banner {
       position: absolute;
       top: 16px;
@@ -108,7 +104,7 @@
       padding: 9px 22px;
       border-radius: 8px;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.98rem;
       display: none;
       z-index: 12;
       white-space: nowrap;
@@ -119,7 +115,6 @@
     .banner-danger { background: rgba(165, 0, 0, 0.96); border: 2px solid #ff5252; color: #fff; }
     .banner-info { background: rgba(20, 95, 45, 0.94); border: 2px solid #69f0ae; color: #fff; }
 
-    /* 遊戲內覆蓋選單（死亡 / 過關 / 讀檔確認，完全取代醜陋 alert） */
     #modalOverlay {
       position: absolute;
       inset: 0;
@@ -143,7 +138,7 @@
       box-shadow: 0 15px 45px rgba(0, 0, 0, 0.8);
     }
     .modal-title { font-size: 1.6rem; font-weight: 900; margin: 0 0 10px 0; }
-    .modal-desc { font-size: 0.98rem; color: #cfd6e6; line-height: 1.6; margin: 0 0 22px 0; }
+    .modal-desc { font-size: 0.96rem; color: #cfd6e6; line-height: 1.65; margin: 0 0 22px 0; }
     .modal-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
     .modal-actions button { padding: 10px 18px; font-size: 0.92rem; }
   </style>
@@ -154,7 +149,7 @@
     <div class="hud-bar">
       <div class="hud-item" id="hudPlayer" style="color:#fff;">👤 MARIO</div>
       <div class="hud-item" id="hudStage" style="color:#4fc3f7;">🚩 WORLD 1-1</div>
-      <div class="hud-item" id="hudTime" style="color:#ffd54f;">⏳ 剩餘：180s</div>
+      <div class="hud-item" id="hudTime" style="color:#ffd54f;">⏳ 目標：180s</div>
       <div class="hud-item" id="hudCoins" style="color:#ffca28;">🪙 0 ｜ 📍 0%</div>
       <div class="hud-item" id="hudDeaths" style="color:#ff5252;">💀 死亡：0</div>
     </div>
@@ -176,12 +171,12 @@
 
     <div class="control-bar">
       <div>
-        <b>A/D</b> 移動 ｜ <b>Shift</b> 衝刺 ｜ <b>W/空白鍵</b> 跳躍（輕點小跳／長按大跳）｜ 停滯 <b>20s</b> 棺材 ｜ 死神 <b>30~45s</b> 出現 <b>5s</b>
+        <b>A/D</b> 移動 ｜ <b>Shift</b> 衝刺 ｜ <b>W/空白鍵</b> 跳躍（踩綠龜可踢龜殼！）｜ 停滯 <b>20s</b> 棺材 ｜ 死神 <b>30~45s</b> 出現 <b>5s</b>
       </div>
       <div class="btn-group">
         <button class="btn-save" onclick="manualSave()">💾 存檔</button>
         <button class="btn-load" onclick="manualLoad()">📂 讀檔</button>
-        <button id="muteBtn" onclick="toggleMute()">🔊 音效</button>
+        <button id="muteBtn" onclick="toggleMute()">🔊 音樂開</button>
         <button class="btn-exit" onclick="saveAndExit(false)">儲存回大廳</button>
       </div>
     </div>
@@ -189,13 +184,13 @@
 
   <script>
     // =========================================================================
-    // 1. 雲端設定與玩家資料初始化
+    // 1. 雲端設定與玩家資訊
     // =========================================================================
     const GAS_URL = "https://script.google.com/macros/s/AKfycbwub4_wCRhUFNgvbFZkz5p59lWSmZF7uhf0miHmX5Ts6FfM9EnF5WcdhA-BHC0i3fNs/exec";
     const urlParams = new URLSearchParams(window.location.search);
     const playerId = urlParams.get('id') || "GUEST";
     const playerNickname = urlParams.get('nickname') || "MARIO";
-    const SAVE_KEY = `shadow_mario_save_v2_${playerId}`;
+    const SAVE_KEY = `shadow_mario_save_v3_${playerId}`;
 
     document.getElementById('hudPlayer').textContent = `👤 ${playerNickname}`;
 
@@ -209,15 +204,115 @@
     const modalActions = document.getElementById('modalActions');
 
     // =========================================================================
-    // 2. Web Audio 8-Bit 音效合成器
+    // 2. 8-Bit Chiptune 背景音樂引擎（草原 / 魔王城 / 死神追擊）＋ 音效系統
     // =========================================================================
     let isMuted = false;
+    let audioUnlocked = false;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     const audioCtx = new AudioCtx();
 
+    // 音階頻率表
+    const N = {
+      _: 0,
+      C3: 130.8, D3: 146.8, Eb3: 155.6, E3: 164.8, F3: 174.6, Fs3: 185.0, G3: 196.0, Ab3: 207.7, A3: 220.0, Bb3: 233.1, B3: 246.9,
+      C4: 261.6, Cs4: 277.2, D4: 293.7, Eb4: 311.1, E4: 329.6, F4: 349.2, Fs4: 370.0, G4: 392.0, Ab4: 415.3, A4: 440.0, Bb4: 466.2, B4: 493.9,
+      C5: 523.3, Cs5: 554.4, D5: 587.3, Eb5: 622.3, E5: 659.3, F5: 698.5, Fs5: 740.0, G5: 784.0, A5: 880.0
+    };
+
+    // 第 1 關：經典輕快瑪利歐風草原旋律 (32步循環)
+    const BGM_OVERWORLD_LEAD = [
+      N.E5, N.E5, N._, N.E5, N._, N.C5, N.E5, N._,
+      N.G5, N._, N._, N._, N.G4, N._, N._, N._,
+      N.C5, N._, N._, N.G4, N._, N._, N.E4, N._,
+      N._, N.A4, N._, N.B4, N._, N.Bb4, N.A4, N._,
+      N.G4, N.E5, N.G5, N.A5, N._, N.F5, N.G5, N._,
+      N.E5, N._, N.C5, N.D5, N.B4, N._, N._, N._
+    ];
+    const BGM_OVERWORLD_BASS = [
+      N.D3, N.D3, N._, N.D3, N._, N.D3, N.D3, N._,
+      N.G3, N._, N._, N._, N.G3, N._, N._, N._,
+      N.G3, N._, N._, N.E3, N._, N._, N.C3, N._,
+      N._, N.F3, N._, N.G3, N._, N.Fs3, N.F3, N._,
+      N.E3, N.C4, N.E4, N.F4, N._, N.D4, N.E4, N._,
+      N.C4, N._, N.A3, N.B3, N.G3, N._, N._, N._
+    ];
+
+    // 第 2 關：暗黑城堡壓迫旋律
+    const BGM_CASTLE_LEAD = [
+      N.D4, N.F4, N.A4, N.D5, N.Cs5, N.A4, N.F4, N.E4,
+      N.D4, N.F4, N.Bb4, N.A4, N.G4, N.E4, N.Cs4, N._,
+      N.D4, N.A4, N.G4, N.F4, N.E4, N.G4, N.F4, N.E4,
+      N.D4, N.Cs4, N.D4, N.F4, N.E4, N._, N.A3, N._
+    ];
+    const BGM_CASTLE_BASS = [
+      N.D3, N._, N.A3, N._, N.D3, N._, N.A3, N._,
+      N.Bb3, N._, N.F3, N._, N.A3, N._, N.E3, N._,
+      N.G3, N._, N.D3, N._, N.A3, N._, N.E3, N._,
+      N.D3, N._, N.A3, N._, N.A3, N._, N.A3, N._
+    ];
+
+    // 死神追擊：極速心跳恐怖警報配樂
+    const BGM_REAPER_LEAD = [
+      N.E4, N.F4, N.E4, N.Eb4, N.E4, N.F4, N.E4, N.Eb4,
+      N.A4, N.Bb4, N.A4, N.Ab4, N.A4, N.Bb4, N.A4, N.Ab4
+    ];
+    const BGM_REAPER_BASS = [
+      N.E3, N._, N.E3, N.E3, N.E3, N._, N.E3, N.E3,
+      N.F3, N._, N.F3, N.F3, N.E3, N._, N.E3, N.E3
+    ];
+
+    let bgmStep = 0;
+    let bgmTimer = 0;
+
+    function unlockAudio() {
+      if (!audioUnlocked) {
+        audioUnlocked = true;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+    }
+
+    function playNote(freq, wave, duration, volume) {
+      if (!freq || isMuted || !audioUnlocked) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function updateBGM(dt) {
+      if (isMuted || !audioUnlocked || gameState !== 'playing') return;
+      const stepInterval = reaperActive ? 0.10 : (stage === 1 ? 0.145 : 0.135);
+      bgmTimer += dt;
+      if (bgmTimer >= stepInterval) {
+        bgmTimer -= stepInterval;
+        let leadArr, bassArr;
+        if (reaperActive) {
+          leadArr = BGM_REAPER_LEAD;
+          bassArr = BGM_REAPER_BASS;
+        } else if (stage === 1) {
+          leadArr = BGM_OVERWORLD_LEAD;
+          bassArr = BGM_OVERWORLD_BASS;
+        } else {
+          leadArr = BGM_CASTLE_LEAD;
+          bassArr = BGM_CASTLE_BASS;
+        }
+        const idx = bgmStep % leadArr.length;
+        playNote(leadArr[idx], reaperActive ? 'sawtooth' : 'square', stepInterval * 0.85, reaperActive ? 0.045 : 0.032);
+        playNote(bassArr[idx], 'triangle', stepInterval * 0.9, reaperActive ? 0.075 : 0.055);
+        bgmStep++;
+      }
+    }
+
     function playSFX(type) {
       if (isMuted) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      unlockAudio();
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -252,19 +347,22 @@
         gain.gain.setValueAtTime(0.11, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.start(now); osc.stop(now + 0.12);
+      } else if (type === 'kick') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now); osc.stop(now + 0.09);
       } else if (type === 'powerup') {
         osc.type = 'triangle';
-        [330, 392, 494, 587, 659, 784].forEach((f, idx) => {
-          osc.frequency.setValueAtTime(f, now + idx * 0.045);
-        });
+        [330, 392, 494, 587, 659, 784].forEach((f, idx) => osc.frequency.setValueAtTime(f, now + idx * 0.045));
         gain.gain.setValueAtTime(0.12, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
         osc.start(now); osc.stop(now + 0.32);
       } else if (type === 'checkpoint') {
         osc.type = 'triangle';
-        [523, 659, 784, 1046].forEach((f, idx) => {
-          osc.frequency.setValueAtTime(f, now + idx * 0.07);
-        });
+        [523, 659, 784, 1046].forEach((f, idx) => osc.frequency.setValueAtTime(f, now + idx * 0.07));
         gain.gain.setValueAtTime(0.12, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
         osc.start(now); osc.stop(now + 0.35);
@@ -301,38 +399,25 @@
 
     function toggleMute() {
       isMuted = !isMuted;
-      document.getElementById('muteBtn').textContent = isMuted ? '🔇 靜音' : '🔊 音效';
+      document.getElementById('muteBtn').textContent = isMuted ? '🔇 音樂關' : '🔊 音樂開';
     }
 
     // =========================================================================
-    // 3. 高精細 8-Bit 像素精靈圖庫（完整還原簡報角色＋多幀動畫）
+    // 3. 高精細 8-Bit 像素精靈圖庫（大幅重繪綠龜、龜殼、刺刺龜、碎碎龜）
     // =========================================================================
     const PALETTE = {
-      'R': '#e52521', // 瑪利歐紅 / 刺刺龜紅
-      'r': '#a81410', // 深紅陰影
-      'S': '#ffbe7b', // 膚色
-      's': '#d88b43', // 膚色暗面
-      'B': '#6b4214', // 頭髮 / 鞋子 / 栗寶寶棕
-      'b': '#3f2408', // 深棕陰影
-      'O': '#c84c0c', // 紅磚橘
-      'o': '#8c2d00', // 紅磚陰影
-      'Y': '#fbd000', // 金黃 / 問號方塊
-      'y': '#d48d00', // 金黃暗面
-      'K': '#111116', // 深黑輪廓
-      'W': '#ffffff', // 純白高光
-      'U': '#1c5cd6', // 吊帶褲藍
-      'u': '#0e368a', // 吊帶褲深藍
-      'G': '#00a800', // 庫巴綠 / 綠龜
-      'g': '#006800', // 深綠陰影
-      'L': '#80d818', // 亮綠高光
-      'C': '#70c4ff', // 碎碎龜冰藍
-      'P': '#6e5494', // 棺材紫
-      'p': '#453263', // 棺材深紫
-      'D': '#251c36', // 棺材暗框
-      'M': '#cfd8e3', // 死神鐮刀銀亮
-      'm': '#7b8494', // 死神鐮刀暗面
-      'E': '#272a36', // 死神黑袍
-      'e': '#14161f'  // 死神深影
+      'R': '#e52521', 'r': '#9c120e',
+      'S': '#ffbe7b', 's': '#d88b43',
+      'B': '#6b4214', 'b': '#3f2408',
+      'O': '#c84c0c', 'o': '#8c2d00',
+      'Y': '#fbd000', 'y': '#d48d00',
+      'K': '#111116', 'W': '#ffffff',
+      'U': '#1c5cd6', 'u': '#0e368a',
+      'G': '#00a800', 'g': '#006800', 'L': '#78e818',
+      'C': '#70c4ff', 'c': '#3a88c8',
+      'P': '#6e5494', 'p': '#453263', 'D': '#251c36',
+      'M': '#cfd8e3', 'm': '#7b8494',
+      'E': '#272a36', 'e': '#14161f'
     };
 
     const SPRITES = {
@@ -408,6 +493,67 @@
         ".........BBBB.",
         ".............."
       ],
+      // 重製高精細直立綠龜 Koopa Troopa (16x22，臉朝左)
+      koopa1: [
+        "....KKKK........",
+        "...KYYYYK.......",
+        "..KYWKWYYK......",
+        ".KYYWKWYYYK.....",
+        ".KYYYYYYYYK.....",
+        "KYYYYYYKYYK.....",
+        "KYYYYKKYYK.KKKK.",
+        ".KKKK..KYKGGLLGK",
+        ".......KYKGGLGGK",
+        "......KYYKGGGGGK",
+        "......KYYKGLGGGK",
+        ".....KYYWKGGGGgK",
+        ".....KYYWKGGGggK",
+        ".....KYYWKGgggKK",
+        "......KWWKKKKKK.",
+        ".......KWWWWK...",
+        "......KYYKKYYK..",
+        ".....KYYK..KYYK.",
+        "....KOOOK..KOOOK",
+        "...KOOOOOK.KOOOK",
+        "...KKKKKK...KKKK"
+      ],
+      koopa2: [
+        "....KKKK........",
+        "...KYYYYK.......",
+        "..KYWKWYYK......",
+        ".KYYWKWYYYK.....",
+        ".KYYYYYYYYK.....",
+        "KYYYYYYKYYK.....",
+        "KYYYYKKYYK.KKKK.",
+        ".KKKK..KYKGGLLGK",
+        ".......KYKGGLGGK",
+        "......KYYKGGGGGK",
+        "......KYYKGLGGGK",
+        ".....KYYWKGGGGgK",
+        ".....KYYWKGGGggK",
+        ".....KYYWKGgggKK",
+        "......KWWKKKKKK.",
+        ".......KWWWWK...",
+        ".......KYYYYK...",
+        "......KYYKKYYK..",
+        ".....KOOOKKOOOK.",
+        ".....KOOOK.KOOOK",
+        ".....KKKK...KKKK"
+      ],
+      // 綠龜縮進龜殼 (14x12，可踩踏踢飛！)
+      koopaShell: [
+        "....KKKKKK....",
+        "..KKGGLLGGKK..",
+        ".KGGGLGGLGGGK.",
+        "KGGGGLLLLGGGGK",
+        "KGGLGGGGGGGLGK",
+        "KGGGGGGGGGGGGK",
+        "KgGGgGGGGgGGgK",
+        "KggggggggggggK",
+        "KWWWWWWWWWWWWK",
+        ".KYYYYYYYYYYK.",
+        "..KKKKKKKKKK.."
+      ],
       mushroom: [
         "....RRRRRR....",
         "..RRRRRRRRRR..",
@@ -421,6 +567,100 @@
         "..KWWKWWKWWK..",
         "...KWWWWWWK...",
         "....KKKKKK...."
+      ],
+      goomba1: [
+        "....BBBB....",
+        "...BBBBBB...",
+        "..BBBBBBBB..",
+        ".BBBBBBBBBB.",
+        "BBWKBBBBKWBB",
+        "BBWKBBBBKWBB",
+        "BBBBBBBBBBBB",
+        ".bBBBBBBBBb.",
+        "...SSSSSS...",
+        "..SSSSSSSS..",
+        ".KKKK...KK..",
+        "KKKKK......."
+      ],
+      goomba2: [
+        "....BBBB....",
+        "...BBBBBB...",
+        "..BBBBBBBB..",
+        ".BBBBBBBBBB.",
+        "BBWKBBBBKWBB",
+        "BBWKBBBBKWBB",
+        "BBBBBBBBBBBB",
+        ".bBBBBBBBBb.",
+        "...SSSSSS...",
+        "..SSSSSSSS..",
+        "..KK...KKKK.",
+        ".......KKKKK"
+      ],
+      // 重製高精細刺刺龜 Spiny (14x12)
+      spiny1: [
+        "......KWK.....",
+        "..KWK.KWWK.KWK",
+        ".KWWKKRRRRKKWK",
+        ".KRRRRRRRRRRRK",
+        "KRRWWRRSSRRRRK",
+        "KRRWKRSSSRRRRK",
+        "KRRRRRSSSRRRrK",
+        "KrrRRRRRRRRrrK",
+        ".KKKKKKKKKKKK.",
+        "..KYYK...KYYK.",
+        ".KYYYK...KYYYK",
+        ".KKKK.....KKKK"
+      ],
+      spiny2: [
+        "......KWK.....",
+        "..KWK.KWWK.KWK",
+        ".KWWKKRRRRKKWK",
+        ".KRRRRRRRRRRRK",
+        "KRRWWRRSSRRRRK",
+        "KRRWKRSSSRRRRK",
+        "KRRRRRSSSRRRrK",
+        "KrrRRRRRRRRrrK",
+        ".KKKKKKKKKKKK.",
+        "...KYYK.KYYK..",
+        "...KYYYKYYYK..",
+        "...KKKKKKKK..."
+      ],
+      // 重製高精細碎碎龜 Dry Bones (14x18)
+      drybones1: [
+        "....KKKK......",
+        "...KWWWWK.....",
+        "..KWKWWWK.....",
+        ".KWWKWWWK.....",
+        ".KWWWWWWK.KKK.",
+        "..KKKKWWKCCcCK",
+        ".....KWWKCCCCK",
+        "....KWWWKCcCCK",
+        "....KWWWKCCCCK",
+        "....KWWWKccCCK",
+        ".....KWWKKKKK.",
+        ".....KWWWWK...",
+        "....KWWKKWWK..",
+        "...KWWK..KWWK.",
+        "..KWWWK..KWWWK",
+        "..KKKK....KKKK"
+      ],
+      drybones2: [
+        "....KKKK......",
+        "...KWWWWK.....",
+        "..KWKWWWK.....",
+        ".KWWKWWWK.....",
+        ".KWWWWWWK.KKK.",
+        "..KKKKWWKCCcCK",
+        ".....KWWKCCCCK",
+        "....KWWWKCcCCK",
+        "....KWWWKCCCCK",
+        "....KWWWKccCCK",
+        ".....KWWKKKKK.",
+        ".....KWWWWK...",
+        ".....KWWWWK...",
+        "....KWWKKWWK..",
+        "....KWWKKWWK..",
+        "....KKKK.KKKK."
       ],
       reaper: [
         "......eeee....MMMM.",
@@ -476,76 +716,6 @@
         "....SSSSS..SSSSS...",
         "................... "
       ],
-      goomba1: [
-        "....BBBB....",
-        "...BBBBBB...",
-        "..BBBBBBBB..",
-        ".BBBBBBBBBB.",
-        "BBWKBBBBKWBB",
-        "BBWKBBBBKWBB",
-        "BBBBBBBBBBBB",
-        ".bBBBBBBBBb.",
-        "...SSSSSS...",
-        "..SSSSSSSS..",
-        ".KKKK...KK..",
-        "KKKKK......."
-      ],
-      goomba2: [
-        "....BBBB....",
-        "...BBBBBB...",
-        "..BBBBBBBB..",
-        ".BBBBBBBBBB.",
-        "BBWKBBBBKWBB",
-        "BBWKBBBBKWBB",
-        "BBBBBBBBBBBB",
-        ".bBBBBBBBBb.",
-        "...SSSSSS...",
-        "..SSSSSSSS..",
-        "..KK...KKKK.",
-        ".......KKKKK"
-      ],
-      koopa: [
-        ".....GGG....",
-        "....GWWG....",
-        "....GWKG....",
-        "...GGGGGG...",
-        "..GGLLGGGG..",
-        ".GGLGGLGGGG.",
-        ".GGLLLLGGGG.",
-        ".gGGGGGGGGg.",
-        "..YYYYYYYY..",
-        "..SS....SS..",
-        ".SSS....SSS.",
-        "............"
-      ],
-      spiny: [
-        ".....W......",
-        "..W..S..W...",
-        ".WS.SSS.SW..",
-        "RRRRRRRRRRRR",
-        "RRWWRSSWRRRR",
-        "RRRRSSSSRRRR",
-        "rRRRRRRRRRRr",
-        ".SS......SS.",
-        "SSS......SSS",
-        "............"
-      ],
-      drybones: [
-        "...WWWW...",
-        "..WWKWWC..",
-        "..WWKWWC..",
-        ".WWWWWWC..",
-        ".WWKKWW...",
-        "..WWWW....",
-        "...WWCWW..",
-        "..WWCWWWC.",
-        "..WWCWWWC.",
-        "...WWCWW..",
-        "....WWW...",
-        "...WW.WW..",
-        "..WWW.WWW.",
-        ".........."
-      ],
       fireball: [
         "...RRRRRR....",
         ".RRYYYYYYRRR.",
@@ -581,10 +751,10 @@
     }
 
     // =========================================================================
-    // 4. 遊戲核心狀態與固定步進物理參數（鎖定 60Hz 手感）
+    // 4. 核心狀態與 60Hz 物理參數（微調加速，手感更俐落）
     // =========================================================================
     const TILE = 36;
-    const GROUND_Y = 408; // 480 - 72 (2 層立體地磚高度)
+    const GROUND_Y = 408;
 
     let stage = 1;
     let stageMinDuration = 180; // 第1關 3 分鐘
@@ -592,17 +762,17 @@
     let totalPlayTime = 0;
     let deaths = 0;
     let coins = 0;
-    let gameState = 'playing'; // 'playing' | 'paused' | 'dead' | 'cleared'
+    let gameState = 'playing';
     let screenShake = 0;
     let globalTimer = 0;
     let secondAccumulator = 0;
 
-    // 瑪利歐物理狀態（精調彈跳感與慣性）
     const player = {
       x: 110, y: GROUND_Y - 46, w: 30, h: 46,
       vx: 0, vy: 0,
       facing: 1,
       grounded: false,
+      onPlatform: null,
       isBig: false,
       invuln: 0,
       coyoteTimer: 0,
@@ -611,10 +781,12 @@
     };
 
     let cameraX = 0;
-    let levelLength = 12240;
+    let levelLength = 14400;
     let checkpointX = 110;
 
     let platforms = [];
+    let movingPlatforms = [];
+    let coinItems = [];
     let checkpoints = [];
     let enemies = [];
     let mushrooms = [];
@@ -627,7 +799,7 @@
     let idleTimer = 0;
     let coffin = { active: false, x: 0, y: -120, w: 54, h: 64, vy: 0 };
 
-    // 機制 2 & 3：每 30~45 秒出現死神，持續 5 秒（前 2 秒預告）
+    // 機制 2 & 3：每 30~45 秒出現死神，持續 5 秒
     let nextReaperIn = getRandomReaperInterval();
     let reaperWarning = false;
     let reaperActive = false;
@@ -646,45 +818,61 @@
     }
 
     // =========================================================================
-    // 5. 按鍵輸入（嚴格防連跳＋預輸入緩衝）
+    // 5. 輸入監聽（解鎖 BGM＋防連跳）
     // =========================================================================
     const keys = { left: false, right: false, run: false, jumpHeld: false };
 
     window.addEventListener('keydown', e => {
-      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
-        e.preventDefault();
-      }
+      unlockAudio();
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
       if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.run = true;
 
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
         if (!e.repeat && !keys.jumpHeld) {
-          player.jumpBufferTimer = 0.12; // 120ms 跳躍預輸入緩衝，絕不重複連跳
+          player.jumpBufferTimer = 0.12;
         }
         keys.jumpHeld = true;
       }
-
-      // 死亡畫面快捷鍵 R 讀檔復活
-      if (gameState === 'dead' && e.code === 'KeyR') {
-        loadFromCheckpoint();
-      }
+      if (gameState === 'dead' && e.code === 'KeyR') loadFromCheckpoint();
     });
 
     window.addEventListener('keyup', e => {
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
       if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.run = false;
-      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-        keys.jumpHeld = false;
-      }
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.jumpHeld = false;
     });
+    window.addEventListener('pointerdown', unlockAudio);
 
     // =========================================================================
-    // 6. 關卡地形建構（經典瑪利歐關卡節奏：水管、磚塊群、存檔旗、城堡）
+    // 6. 多樣化關卡建構器（7 種不同地形模組輪流組合，徹底告別單調）
     // =========================================================================
+    function addEnemy(type, x, y) {
+      if (type === 'koopa') {
+        enemies.push({ type: 'koopa', x, y: y - 50, w: 36, h: 50, vx: -1.35, vy: 0, state: 'walk', anim: 0, smartEdge: true });
+      } else if (type === 'goomba') {
+        enemies.push({ type: 'goomba', x, y: y - 36, w: 34, h: 36, vx: -1.25, vy: 0, state: 'walk', anim: 0, smartEdge: false });
+      } else if (type === 'spiny') {
+        enemies.push({ type: 'spiny', x, y: y - 34, w: 36, h: 34, vx: -1.45, vy: 0, state: 'walk', anim: 0, smartEdge: true });
+      } else if (type === 'drybones') {
+        enemies.push({ type: 'drybones', x, y: y - 46, w: 34, h: 46, vx: -1.4, vy: 0, state: 'walk', anim: 0, smartEdge: true });
+      }
+    }
+
+    function addCoinArc(startX, peakY, count, spacing = 36) {
+      for (let i = 0; i < count; i++) {
+        const t = count > 1 ? (i / (count - 1)) * 2 - 1 : 0;
+        const cy = peakY + t * t * 38;
+        coinItems.push({ x: startX + i * spacing, y: cy, w: 20, h: 24, collected: false });
+      }
+    }
+
     function buildLevel(stageNum) {
       platforms = [];
+      movingPlatforms = [];
+      coinItems = [];
       checkpoints = [];
       enemies = [];
       mushrooms = [];
@@ -693,79 +881,137 @@
       floatingTexts = [];
       torches = [];
 
-      levelLength = stageNum === 1 ? 12240 : 18000;
-      const segW = 720;
-      const totalSegs = Math.floor(levelLength / segW);
+      const segW = 800;
+      const totalSegs = stageNum === 1 ? 18 : 25;
+      levelLength = totalSegs * segW;
 
       for (let s = 0; s < totalSegs; s++) {
         const bx = s * segW;
         const isStart = (s === 0);
         const isEnd = (s >= totalSegs - 2);
 
-        // 第 2 關城堡背景火把
         if (stageNum === 2) {
-          torches.push({ x: bx + 180, y: 170 });
-          torches.push({ x: bx + 540, y: 170 });
+          torches.push({ x: bx + 200, y: 165 }, { x: bx + 600, y: 165 });
         }
 
-        // 地面與岩漿坑/深淵（起始區、存檔區與終點區保持平整）
-        if (isStart || isEnd || s % 4 !== 3) {
+        // 起始與終點區：完整安全平地
+        if (isStart || isEnd) {
           platforms.push({ type: 'ground', x: bx, y: GROUND_Y, w: segW, h: 72 });
-        } else {
-          platforms.push({ type: 'ground', x: bx, y: GROUND_Y, w: 288, h: 72 });
-          platforms.push({ type: 'ground', x: bx + 396, y: GROUND_Y, w: segW - 396, h: 72 });
-          // 坑洞上方加兩塊安全磚塊方便借力跳躍
-          platforms.push({ type: 'brick', x: bx + 306, y: 292, w: TILE, h: TILE, bumpY: 0 });
-          platforms.push({ type: 'brick', x: bx + 342, y: 292, w: TILE, h: TILE, bumpY: 0 });
+          if (isStart) {
+            platforms.push({ type: 'qblock', x: bx + 360, y: 276, w: TILE, h: TILE, used: false, hasMushroom: true, bumpY: 0 });
+            addCoinArc(bx + 480, 240, 3);
+          }
+          continue;
         }
 
-        if (isStart || isEnd) continue;
-
-        // 每 4 個區塊放一根「紅色存檔旗杆 Checkpoint」
+        // 每 4 區放一根存檔旗杆 Checkpoint（並保證腳下平整）
         if (s % 4 === 0) {
-          checkpoints.push({ x: bx + 80, y: GROUND_Y - 128, activated: false });
+          checkpoints.push({ x: bx + 70, y: GROUND_Y - 128, activated: false });
         }
 
-        // 經典問號磚塊與紅磚組合（可頂撞彈跳）
-        const rowY = 276;
-        platforms.push({ type: 'brick', x: bx + 150, y: rowY, w: TILE, h: TILE, bumpY: 0 });
-        platforms.push({ type: 'qblock', x: bx + 186, y: rowY, w: TILE, h: TILE, used: false, hasMushroom: (s % 2 === 1), bumpY: 0 });
-        platforms.push({ type: 'brick', x: bx + 222, y: rowY, w: TILE, h: TILE, bumpY: 0 });
-        platforms.push({ type: 'qblock', x: bx + 258, y: rowY, w: TILE, h: TILE, used: false, hasMushroom: false, bumpY: 0 });
-        platforms.push({ type: 'brick', x: bx + 294, y: rowY, w: TILE, h: TILE, bumpY: 0 });
+        // 7 種關卡模組輪換（確保地形、跳躍節奏、怪物配置每次都不一樣）
+        const pattern = s % 7;
 
-        // 高空獎勵問號磚
-        if (s % 3 === 1) {
-          platforms.push({ type: 'qblock', x: bx + 222, y: 158, w: TILE, h: TILE, used: false, hasMushroom: false, bumpY: 0 });
-        }
+        if (pattern === 1) {
+          // 模組 1：經典磚塊＋雙層獎勵區＋綠龜巡邏
+          platforms.push({ type: 'ground', x: bx, y: GROUND_Y, w: segW, h: 72 });
+          for (let i = 0; i < 5; i++) {
+            const isQ = (i === 1 || i === 3);
+            platforms.push({
+              type: isQ ? 'qblock' : 'brick',
+              x: bx + 150 + i * TILE, y: 276, w: TILE, h: TILE,
+              used: false, hasMushroom: (i === 1), bumpY: 0
+            });
+          }
+          platforms.push({ type: 'pipe', x: bx + 540, y: GROUND_Y - 76, w: 62, h: 76 });
+          addCoinArc(bx + 190, 175, 4);
+          addEnemy(stageNum === 1 ? 'koopa' : 'drybones', bx + 380, GROUND_Y);
+          addEnemy(stageNum === 1 ? 'goomba' : 'spiny', bx + 660, GROUND_Y);
 
-        // 經典立體綠水管（不同高度交錯）
-        if (s % 2 === 0) {
-          const pipeH = (s % 4 === 0) ? 72 : 96;
-          platforms.push({ type: 'pipe', x: bx + 470, y: GROUND_Y - pipeH, w: 62, h: pipeH });
-        } else {
-          // 階梯式紅磚台
-          platforms.push({ type: 'solid', x: bx + 460, y: GROUND_Y - 36, w: TILE, h: TILE });
-          platforms.push({ type: 'solid', x: bx + 496, y: GROUND_Y - 72, w: TILE, h: 72 });
-          platforms.push({ type: 'solid', x: bx + 532, y: GROUND_Y - 108, w: TILE, h: 108 });
-        }
+        } else if (pattern === 2) {
+          // 模組 2：高低分岔雙層路線（高處磚塊平台＋低處怪物巡邏）
+          platforms.push({ type: 'ground', x: bx, y: GROUND_Y, w: segW, h: 72 });
+          platforms.push({ type: 'pipe', x: bx + 110, y: GROUND_Y - 68, w: 62, h: 68 });
+          for (let i = 0; i < 7; i++) {
+            platforms.push({ type: 'brick', x: bx + 240 + i * TILE, y: 258, w: TILE, h: TILE, bumpY: 0 });
+          }
+          for (let i = 0; i < 4; i++) {
+            platforms.push({
+              type: i === 2 ? 'qblock' : 'brick',
+              x: bx + 330 + i * TILE, y: 146, w: TILE, h: TILE,
+              used: false, hasMushroom: (i === 2), bumpY: 0
+            });
+          }
+          addCoinArc(bx + 260, 210, 5);
+          addEnemy(stageNum === 1 ? 'goomba' : 'drybones', bx + 360, 258); // 站在高平台上巡邏！
+          addEnemy(stageNum === 1 ? 'koopa' : 'spiny', bx + 460, GROUND_Y);
 
-        // 巡邏敵人配置
-        if (stageNum === 1) {
-          const isKoopa = (s % 3 === 0);
-          enemies.push({
-            type: isKoopa ? 'koopa' : 'goomba',
-            x: bx + 360, y: GROUND_Y - 36, w: 34, h: 36,
-            vx: -1.15, minX: bx + 60, maxX: bx + 430, anim: 0
+        } else if (pattern === 3) {
+          // 模組 3：峽谷坑洞＋水平移動平台（空中浮島）
+          platforms.push({ type: 'ground', x: bx, y: GROUND_Y, w: 220, h: 72 });
+          platforms.push({ type: 'ground', x: bx + 560, y: GROUND_Y, w: segW - 560, h: 72 });
+          movingPlatforms.push({
+            x: bx + 260, y: 315, w: 108, h: 18,
+            startX: bx + 245, endX: bx + 430, startY: 315, endY: 315,
+            vx: 1.7, vy: 0
           });
-        } else {
-          const isSpiny = (s % 3 === 0);
-          enemies.push({
-            type: isSpiny ? 'spiny' : 'drybones',
-            x: bx + 360, y: isSpiny ? GROUND_Y - 30 : GROUND_Y - 42,
-            w: 34, h: isSpiny ? 30 : 42,
-            vx: -1.35, minX: bx + 60, maxX: bx + 430, anim: 0
+          addCoinArc(bx + 310, 230, 4);
+          addEnemy(stageNum === 1 ? 'koopa' : 'drybones', bx + 650, GROUND_Y);
+
+        } else if (pattern === 4) {
+          // 模組 4：三連高矮綠水管峽谷
+          platforms.push({ type: 'ground', x: bx, y: GROUND_Y, w: segW, h: 72 });
+          platforms.push({ type: 'pipe', x: bx + 170, y: GROUND_Y - 64, w: 62, h: 64 });
+          platforms.push({ type: 'pipe', x: bx + 380, y: GROUND_Y - 102, w: 62, h: 102 });
+          platforms.push({ type: 'pipe', x: bx + 590, y: GROUND_Y - 82, w: 62, h: 82 });
+          addCoinArc(bx + 260, 230, 3);
+          addCoinArc(bx + 475, 210, 3);
+          addEnemy(stageNum === 1 ? 'goomba' : 'spiny', bx + 290, GROUND_Y);
+          addEnemy(stageNum === 1 ? 'koopa' : 'drybones', bx + 500, GROUND_Y);
+
+        } else if (pattern === 5) {
+          // 模組 5：金字塔階梯跳躍越過岩漿／深淵坑
+          platforms.push({ type: 'ground', x: bx, y: GROUND_Y, w: 330, h: 72 });
+          platforms.push({ type: 'ground', x: bx + 445, y: GROUND_Y, w: segW - 445, h: 72 });
+          // 左側上階梯
+          for (let step = 0; step < 3; step++) {
+            platforms.push({ type: 'solid', x: bx + 220 + step * TILE, y: GROUND_Y - (step + 1) * TILE, w: TILE, h: (step + 1) * TILE });
+          }
+          // 右側下階梯
+          for (let step = 0; step < 3; step++) {
+            platforms.push({ type: 'solid', x: bx + 445 + step * TILE, y: GROUND_Y - (3 - step) * TILE, w: TILE, h: (3 - step) * TILE });
+          }
+          addCoinArc(bx + 325, 200, 4);
+          addEnemy(stageNum === 1 ? 'koopa' : 'drybones', bx + 630, GROUND_Y);
+
+        } else if (pattern === 6) {
+          // 模組 6：上下升降平台＋空中問號磚跳島
+          platforms.push({ type: 'ground', x: bx, y: GROUND_Y, w: 200, h: 72 });
+          platforms.push({ type: 'ground', x: bx + 610, y: GROUND_Y, w: segW - 610, h: 72 });
+          movingPlatforms.push({
+            x: bx + 240, y: 310, w: 96, h: 18,
+            startX: bx + 240, endX: bx + 240, startY: 220, endY: 350,
+            vx: 0, vy: -1.35
           });
+          platforms.push({ type: 'brick', x: bx + 410, y: 270, w: TILE, h: TILE, bumpY: 0 });
+          platforms.push({ type: 'qblock', x: bx + 446, y: 270, w: TILE, h: TILE, used: false, hasMushroom: true, bumpY: 0 });
+          platforms.push({ type: 'brick', x: bx + 482, y: 270, w: TILE, h: TILE, bumpY: 0 });
+          addCoinArc(bx + 410, 195, 3);
+          addEnemy(stageNum === 1 ? 'goomba' : 'spiny', bx + 680, GROUND_Y);
+
+        } else {
+          // 模組 0：雙層磚塊長廊＋問號磚群（兼顧存檔旗安全區）
+          platforms.push({ type: 'ground', x: bx, y: GROUND_Y, w: segW, h: 72 });
+          for (let i = 0; i < 4; i++) {
+            platforms.push({
+              type: i % 2 === 0 ? 'qblock' : 'brick',
+              x: bx + 250 + i * TILE, y: 276, w: TILE, h: TILE,
+              used: false, hasMushroom: (i === 2), bumpY: 0
+            });
+          }
+          platforms.push({ type: 'pipe', x: bx + 540, y: GROUND_Y - 88, w: 62, h: 88 });
+          addEnemy(stageNum === 1 ? 'koopa' : 'drybones', bx + 420, GROUND_Y);
+          addEnemy(stageNum === 1 ? 'goomba' : 'spiny', bx + 660, GROUND_Y);
         }
       }
 
@@ -779,26 +1025,20 @@
         boss.vy = 0;
         boss.fireTimer = 0;
         boss.jumpTimer = 0;
-        // 魔王房輔助踏板
-        platforms.push({ type: 'brick', x: levelLength - 700, y: 280, w: TILE, h: TILE, bumpY: 0 });
-        platforms.push({ type: 'brick', x: levelLength - 664, y: 280, w: TILE, h: TILE, bumpY: 0 });
-        platforms.push({ type: 'brick', x: levelLength - 628, y: 280, w: TILE, h: TILE, bumpY: 0 });
+        for (let i = 0; i < 3; i++) {
+          platforms.push({ type: 'brick', x: levelLength - 710 + i * TILE, y: 278, w: TILE, h: TILE, bumpY: 0 });
+        }
       } else {
         boss.active = false;
       }
     }
 
     // =========================================================================
-    // 7. 存檔 / 讀檔系統（支援本地即時讀檔 + 雲端 Google Sheet 同步）
+    // 7. 存檔 / 讀檔系統
     // =========================================================================
     function saveProgress(silent = false) {
       const saveData = {
-        stage,
-        stageMinDuration,
-        stageElapsed,
-        totalPlayTime,
-        deaths,
-        coins,
+        stage, stageMinDuration, stageElapsed, totalPlayTime, deaths, coins,
         checkpointX: Math.max(checkpointX, Math.floor(player.x)),
         isBig: player.isBig,
         timestamp: Date.now()
@@ -806,7 +1046,7 @@
       localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
       syncCloudProgress(false);
       if (!silent) {
-        showBanner("💾 已儲存目前進度！（死亡後可隨時按「讀檔」回到此處）", "banner-info", 2200);
+        showBanner("💾 已儲存目前進度！（死亡後可按 R 或「讀檔」回到此處）", "banner-info", 2200);
         playSFX('checkpoint');
       }
     }
@@ -820,12 +1060,11 @@
     function manualLoad() {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) {
-        showBanner("⚠️ 目前尚未有存檔紀錄，請先通過存檔旗或按「存檔」！", "banner-warn", 2400);
+        showBanner("⚠️ 尚未有存檔紀錄，請先通過存檔旗或按「存檔」！", "banner-warn", 2400);
         return;
       }
-      const data = JSON.parse(raw);
-      applyLoadedData(data);
-      showBanner(`📂 已讀取存檔！回到 WORLD ${stage}（進度點 X=${checkpointX}）`, "banner-info", 2400);
+      applyLoadedData(JSON.parse(raw));
+      showBanner(`📂 已讀取存檔！回到 WORLD ${stage}`, "banner-info", 2200);
       playSFX('powerup');
     }
 
@@ -839,9 +1078,7 @@
       checkpointX = data.checkpointX || 110;
 
       buildLevel(stage);
-      // 還原已通過的存檔旗狀態
       checkpoints.forEach(cp => { if (cp.x <= checkpointX + 20) cp.activated = true; });
-
       resetPlayerToCheckpoint(Boolean(data.isBig));
       hideModal();
       gameState = 'playing';
@@ -852,7 +1089,6 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         const data = JSON.parse(raw);
-        // 保留最新的死亡次數與總遊玩時間
         data.deaths = deaths;
         data.totalPlayTime = totalPlayTime;
         applyLoadedData(data);
@@ -878,8 +1114,7 @@
     function resetPlayerToCheckpoint(keepBig) {
       player.x = checkpointX;
       player.y = GROUND_Y - (keepBig ? 58 : 46) - 10;
-      player.vx = 0;
-      player.vy = 0;
+      player.vx = 0; player.vy = 0;
       player.isBig = keepBig;
       player.w = keepBig ? 36 : 30;
       player.h = keepBig ? 58 : 46;
@@ -907,16 +1142,11 @@
         await fetch(GAS_URL, {
           method: "POST",
           body: JSON.stringify({
-            action: "update",
-            id: playerId,
-            stage: finalStageText,
-            deaths: deaths,
-            clearTime: totalPlayTime
+            action: "update", id: playerId,
+            stage: finalStageText, deaths: deaths, clearTime: totalPlayTime
           })
         });
-      } catch (err) {
-        console.warn("雲端背景同步略過", err);
-      }
+      } catch (err) {}
     }
 
     async function saveAndExit(isCleared) {
@@ -927,7 +1157,7 @@
     }
 
     // =========================================================================
-    // 8. UI 彈窗與提示橫幅
+    // 8. UI 提示與選單
     // =========================================================================
     let bannerTimeout = null;
     function showBanner(text, cls, durationMs = 0) {
@@ -957,9 +1187,7 @@
       modalOverlay.style.display = 'flex';
     }
 
-    function hideModal() {
-      modalOverlay.style.display = 'none';
-    }
+    function hideModal() { modalOverlay.style.display = 'none'; }
 
     function triggerDeath(reason) {
       if (gameState !== 'playing') return;
@@ -972,7 +1200,7 @@
 
       showModal(
         "💀 你死了！",
-        `<b>死因：</b>${reason}<br>目前累計死亡：<b>${deaths} 次</b>｜總存活時間：<b>${totalPlayTime} 秒</b><br><span style="color:#90caf9;">按鍵盤 [R] 或點擊下方按鈕，即可從最近存檔點讀檔復活！</span>`,
+        `<b>死因：</b>${reason}<br>累計死亡：<b>${deaths} 次</b>｜總存活時間：<b>${totalPlayTime} 秒</b><br><span style="color:#90caf9;">按鍵盤 [R] 或點擊下方按鈕，即可從最近存檔點讀檔復活！</span>`,
         [
           { label: "📂 從存檔點讀檔復活 [R]", cls: "btn-load", onClick: loadFromCheckpoint },
           { label: "🔄 從本關起點重來", cls: "", onClick: restartStageFresh },
@@ -982,16 +1210,11 @@
       );
     }
 
-    // 粒子與浮動文字特效
     function spawnParticles(x, y, color, count = 8, speed = 4) {
       for (let i = 0; i < count; i++) {
         particles.push({
-          x, y,
-          vx: (Math.random() - 0.5) * speed * 2,
-          vy: (Math.random() - 0.8) * speed * 2,
-          size: Math.random() * 5 + 3,
-          color,
-          life: 0.5 + Math.random() * 0.35
+          x, y, vx: (Math.random() - 0.5) * speed * 2, vy: (Math.random() - 0.8) * speed * 2,
+          size: Math.random() * 5 + 3, color, life: 0.5 + Math.random() * 0.35
         });
       }
     }
@@ -1015,21 +1238,18 @@
     }
 
     // =========================================================================
-    // 9. 每秒生存與恐怖機制邏輯（棺材 20s / 死神 30~45s 持續 5s）
+    // 9. 每秒恐怖機制邏輯（20s 棺材 / 30~45s 死神持續 5s）
     // =========================================================================
     function tickOneSecond() {
       if (gameState !== 'playing') return;
-
       stageElapsed++;
       totalPlayTime++;
       updateHUD();
 
-      // 機制 1：原地停留 20 秒天降棺材
+      // 機制 1：原地停滯 20 秒天降棺材
       if (Math.abs(player.vx) < 0.15 && player.grounded && !coffin.active) {
         idleTimer++;
-        if (idleTimer >= 10 && idleTimer < 20) {
-          playSFX('warn');
-        }
+        if (idleTimer >= 10 && idleTimer < 20) playSFX('warn');
         if (idleTimer >= 20) {
           coffin.active = true;
           coffin.x = player.x - 10;
@@ -1041,7 +1261,7 @@
         idleTimer = 0;
       }
 
-      // 機制 2 & 3：每 30~45 秒死神降臨，持續 5 秒（前 2 秒預告）
+      // 機制 2 & 3：每 30~45 秒死神出現 5 秒
       if (!reaperActive) {
         nextReaperIn--;
         if (nextReaperIn <= 2 && nextReaperIn > 0) {
@@ -1072,14 +1292,26 @@
     }
 
     // =========================================================================
-    // 10. 固定 60Hz 物理更新引擎（真實瑪利歐彈跳與碰撞）
+    // 10. 固定 60Hz 物理更新引擎（含主角加速、移動平台、怪物真實重力防浮空）
     // =========================================================================
     const FIXED_DT = 1 / 60;
+
+    // 判斷指定座標下方是否有實心平台（供智慧怪物偵測懸崖防浮空）
+    function hasGroundAt(px, py) {
+      for (const p of platforms) {
+        if (px >= p.x && px <= p.x + p.w && py >= p.y - 2 && py <= p.y + 18) {
+          return true;
+        }
+      }
+      return false;
+    }
 
     function stepPhysics() {
       if (gameState !== 'playing') return;
 
       globalTimer += FIXED_DT;
+      updateBGM(FIXED_DT);
+
       secondAccumulator += FIXED_DT;
       if (secondAccumulator >= 1.0) {
         secondAccumulator -= 1.0;
@@ -1091,10 +1323,26 @@
       if (player.invuln > 0) player.invuln--;
       if (boss.hurtFlash > 0) boss.hurtFlash--;
 
-      // 水平慣性移動（起步加速、煞車阻力、Shift 衝刺）
-      const maxSpd = keys.run ? 4.8 : 3.5;
-      const accel = player.grounded ? 0.34 : 0.22;
-      const friction = player.grounded ? 0.82 : 0.94;
+      // 1. 更新移動平台
+      for (const mp of movingPlatforms) {
+        mp.prevX = mp.x;
+        mp.prevY = mp.y;
+        mp.x += mp.vx;
+        mp.y += mp.vy;
+        if (mp.vx !== 0 && (mp.x <= mp.startX || mp.x >= mp.endX)) mp.vx *= -1;
+        if (mp.vy !== 0 && (mp.y <= mp.startY || mp.y >= mp.endY)) mp.vy *= -1;
+      }
+
+      // 如果玩家站在移動平台上，跟著一起移動
+      if (player.onPlatform) {
+        player.x += (player.onPlatform.x - player.onPlatform.prevX);
+        player.y += (player.onPlatform.y - player.onPlatform.prevY);
+      }
+
+      // 2. 主角水平移動（比上一版更快一點點，更流暢）
+      const maxSpd = keys.run ? 5.5 : 4.1;
+      const accel = player.grounded ? 0.42 : 0.26;
+      const friction = player.grounded ? 0.80 : 0.94;
 
       if (keys.left && !keys.right) {
         if (reaperActive) {
@@ -1111,83 +1359,66 @@
         if (Math.abs(player.vx) < 0.08) player.vx = 0;
       }
 
-      // 土狼時間與跳躍預輸入計時
-      if (player.grounded) {
-        player.coyoteTimer = 0.10;
-      } else {
-        player.coyoteTimer = Math.max(0, player.coyoteTimer - FIXED_DT);
-      }
-      if (player.jumpBufferTimer > 0) {
-        player.jumpBufferTimer = Math.max(0, player.jumpBufferTimer - FIXED_DT);
-      }
+      // 3. 跳躍與土狼時間
+      if (player.grounded) player.coyoteTimer = 0.10;
+      else player.coyoteTimer = Math.max(0, player.coyoteTimer - FIXED_DT);
 
-      // 觸發跳躍（嚴格單次，絕不連跳）
+      if (player.jumpBufferTimer > 0) player.jumpBufferTimer = Math.max(0, player.jumpBufferTimer - FIXED_DT);
+
       if (player.jumpBufferTimer > 0 && player.coyoteTimer > 0) {
         if (reaperActive) {
           triggerDeath("死神追擊期間違規跳躍，遭到斬首！");
           return;
         }
-        // 衝刺時跳得略高，符合經典瑪利歐手感
-        const runBonus = Math.abs(player.vx) > 3.8 ? -0.8 : 0;
-        player.vy = -12.4 + runBonus;
+        const runBonus = Math.abs(player.vx) > 4.2 ? -0.8 : 0;
+        player.vy = -12.6 + runBonus;
         player.grounded = false;
+        player.onPlatform = null;
         player.coyoteTimer = 0;
         player.jumpBufferTimer = 0;
         playSFX('jump');
         spawnParticles(player.x + player.w / 2, player.y + player.h, "#ffffff", 4, 2);
       }
 
-      // 可變跳躍重力曲線（輕點小跳、長按大跳、頂點微滯空、下落加速有重量感）
+      // 可變跳躍重力曲線
       let grav = 0.62;
       if (player.vy < 0) {
-        if (!keys.jumpHeld) {
-          grav = 1.25; // 提早放開空白鍵 → 俐落小跳
-        } else if (Math.abs(player.vy) < 1.8) {
-          grav = 0.42; // 跳躍最高點滯空感
-        } else {
-          grav = 0.50; // 長按上升曲線
-        }
+        if (!keys.jumpHeld) grav = 1.28;
+        else if (Math.abs(player.vy) < 1.8) grav = 0.42;
+        else grav = 0.50;
       } else {
-        grav = 0.72; // 落地重力稍微俐落
+        grav = 0.72;
       }
       player.vy = Math.min(player.vy + grav, 13.5);
 
-      // 動畫步進
       if (player.grounded && Math.abs(player.vx) > 0.25) {
         player.walkAnim += Math.abs(player.vx) * 0.08;
       } else {
         player.walkAnim = 0;
       }
 
-      // --- X 軸移動與碰撞 ---
+      // 4. 主角 X 軸碰撞
       player.x += player.vx;
-      if (player.x < cameraX + 8) {
-        player.x = cameraX + 8;
-        player.vx = 0;
-      }
+      if (player.x < cameraX + 8) { player.x = cameraX + 8; player.vx = 0; }
       if (player.x > levelLength - 100) player.x = levelLength - 100;
 
       for (const p of platforms) {
         if (p.x + p.w < cameraX - 80 || p.x > cameraX + canvas.width + 80) continue;
         if (checkAABB(player, p)) {
-          if (player.vx > 0) {
-            player.x = p.x - player.w;
-            player.vx = 0;
-          } else if (player.vx < 0) {
-            player.x = p.x + p.w;
-            player.vx = 0;
-          }
+          if (player.vx > 0) { player.x = p.x - player.w; player.vx = 0; }
+          else if (player.vx < 0) { player.x = p.x + p.w; player.vx = 0; }
         }
       }
 
-      // --- Y 軸移動與碰撞 ---
+      // 5. 主角 Y 軸碰撞（靜態地形＋移動平台）
+      const prevBottom = player.y + player.h;
       player.y += player.vy;
       player.grounded = false;
+      player.onPlatform = null;
 
       for (const p of platforms) {
         if (p.bumpY < 0) p.bumpY = Math.min(0, p.bumpY + 1.5);
         if (p.x + p.w < cameraX - 80 || p.x > cameraX + canvas.width + 80) continue;
-
         if (checkAABB(player, p)) {
           if (player.vy > 0) {
             player.y = p.y - player.h;
@@ -1201,17 +1432,45 @@
         }
       }
 
+      // 單向站立移動平台碰撞
+      if (player.vy >= 0) {
+        for (const mp of movingPlatforms) {
+          if (
+            player.x + player.w > mp.x + 4 &&
+            player.x < mp.x + mp.w - 4 &&
+            prevBottom <= mp.y + 8 &&
+            player.y + player.h >= mp.y
+          ) {
+            player.y = mp.y - player.h;
+            player.vy = 0;
+            player.grounded = true;
+            player.onPlatform = mp;
+          }
+        }
+      }
+
       // 掉入坑洞
       if (player.y > canvas.height + 30) {
         triggerDeath(stage === 2 ? "墜入深淵岩漿池！" : "失足掉入深淵坑洞！");
         return;
       }
 
-      // 攝影機平滑跟隨（留出回頭空間，不卡死）
+      // 攝影機平滑跟隨
       const targetCam = Math.max(0, Math.min(player.x - 300, levelLength - canvas.width));
       cameraX += (targetCam - cameraX) * 0.14;
 
-      // 存檔旗杆 Checkpoint 偵測
+      // 6. 金幣收集
+      for (const c of coinItems) {
+        if (!c.collected && checkAABB(player, c)) {
+          c.collected = true;
+          coins++;
+          playSFX('coin');
+          spawnParticles(c.x + 10, c.y + 12, "#ffd54f", 5, 2.5);
+          updateHUD();
+        }
+      }
+
+      // 7. 存檔旗杆
       checkpoints.forEach(cp => {
         if (!cp.activated && player.x + player.w > cp.x && player.x < cp.x + 30) {
           cp.activated = true;
@@ -1220,28 +1479,23 @@
           playSFX('checkpoint');
           spawnParticles(cp.x + 12, cp.y + 20, "#ffd54f", 14, 4);
           spawnFloatingText(cp.x - 20, cp.y - 10, "🚩 存檔點已紀錄！", "#69f0ae");
-          showBanner("🚩 已抵達存檔點！死亡後可隨時讀檔回到這裡", "banner-info", 2200);
+          showBanner("🚩 已抵達存檔點！死亡後可按 R 讀檔回到這裡", "banner-info", 2200);
         }
       });
 
-      // 蘑菇移動與吃取
+      // 8. 蘑菇物理（有真實重力與牆壁反彈）
       for (let i = mushrooms.length - 1; i >= 0; i--) {
         const m = mushrooms[i];
         m.vy = Math.min(m.vy + 0.5, 10);
         m.x += m.vx;
         for (const p of platforms) {
-          if (checkAABB(m, p)) {
-            m.vx *= -1;
-            m.x += m.vx * 2;
-          }
+          if (checkAABB(m, p)) { m.vx *= -1; m.x += m.vx * 2; }
         }
         m.y += m.vy;
         for (const p of platforms) {
-          if (checkAABB(m, p) && m.vy > 0) {
-            m.y = p.y - m.h;
-            m.vy = 0;
-          }
+          if (checkAABB(m, p) && m.vy > 0) { m.y = p.y - m.h; m.vy = 0; }
         }
+        if (m.y > canvas.height + 50) { mushrooms.splice(i, 1); continue; }
         if (checkAABB(player, m)) {
           playSFX('powerup');
           spawnFloatingText(player.x, player.y - 16, "SUPER MARIO!", "#ffca28");
@@ -1255,7 +1509,7 @@
         }
       }
 
-      // 棺材墜落更新
+      // 9. 棺材與死神更新
       if (coffin.active) {
         coffin.vy = Math.min(coffin.vy + 1.4, 22);
         coffin.y += coffin.vy;
@@ -1265,48 +1519,123 @@
           return;
         }
       }
-
-      // 死神跟隨身後
       if (reaperActive) {
-        const targetRX = player.x - 92;
-        reaperX += (targetRX - reaperX) * 0.22;
+        reaperX += (player.x - 92 - reaperX) * 0.22;
       }
 
-      // 怪物巡邏與踩踏判定
+      // 10. 怪物完整真實物理（重力＋地板碰撞＋牆壁反彈＋懸崖回頭＋踢龜殼撞怪！）
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
-        if (Math.abs(e.x - player.x) > 980) continue;
-        e.x += e.vx;
-        e.anim += 0.12;
-        if (e.x <= e.minX || e.x >= e.maxX) e.vx *= -1;
+        if (Math.abs(e.x - player.x) > 1050) continue;
 
+        // 水平移動與撞牆反彈
+        e.x += e.vx;
+        for (const p of platforms) {
+          if (p.x + p.w < e.x - 80 || p.x > e.x + e.w + 80) continue;
+          if (checkAABB(e, p)) {
+            if (e.vx > 0) { e.x = p.x - e.w; e.vx = -Math.abs(e.vx); }
+            else if (e.vx < 0) { e.x = p.x + p.w; e.vx = Math.abs(e.vx); }
+            if (e.state === 'shell_slide') playSFX('bump');
+          }
+        }
+
+        // 重力與地板碰撞（絕不會浮在坑洞上！）
+        e.vy = Math.min(e.vy + 0.55, 11);
+        e.y += e.vy;
+        let eGrounded = false;
+        for (const p of platforms) {
+          if (p.x + p.w < e.x - 80 || p.x > e.x + e.w + 80) continue;
+          if (checkAABB(e, p) && e.vy > 0) {
+            e.y = p.y - e.h;
+            e.vy = 0;
+            eGrounded = true;
+          }
+        }
+
+        // 智慧怪物（綠龜/刺刺龜/碎碎龜）走到懸崖邊自動掉頭，不會傻傻走空
+        if (eGrounded && e.smartEdge && e.state === 'walk') {
+          const checkX = e.vx > 0 ? e.x + e.w + 4 : e.x - 4;
+          if (!hasGroundAt(checkX, e.y + e.h + 4)) {
+            e.vx *= -1;
+          }
+        }
+
+        // 掉進坑洞的怪物直接移除
+        if (e.y > canvas.height + 60) {
+          enemies.splice(i, 1);
+          continue;
+        }
+
+        e.anim += 0.12;
+
+        // 滑行中的龜殼撞飛其他怪物！
+        if (e.state === 'shell_slide') {
+          for (let j = enemies.length - 1; j >= 0; j--) {
+            if (i === j) continue;
+            const other = enemies[j];
+            if (checkAABB(e, other)) {
+              playSFX('stomp');
+              spawnParticles(other.x + 16, other.y + 16, "#78e818", 8, 3.5);
+              spawnFloatingText(other.x, other.y - 10, "+200", "#69f0ae");
+              enemies.splice(j, 1);
+              if (j < i) i--;
+            }
+          }
+        }
+
+        // 玩家與怪物碰撞判定
         if (checkAABB(player, e)) {
-          const isStomping = player.vy > 0 && (player.y + player.h - player.vy) <= e.y + 18;
-          if (isStomping && e.type !== 'spiny') {
-            player.vy = keys.jumpHeld ? -11.2 : -8.5; // 踩怪也有高低彈跳感！
+          const isStomping = player.vy > 0 && (player.y + player.h - player.vy) <= e.y + 20;
+
+          if (e.type === 'koopa' && e.state === 'walk' && isStomping) {
+            // 踩綠龜 → 縮成龜殼！
+            e.state = 'shell_idle';
+            e.vx = 0;
+            e.y += (e.h - 30);
+            e.h = 30;
+            player.vy = keys.jumpHeld ? -11.5 : -8.8;
+            playSFX('stomp');
+            spawnFloatingText(e.x, e.y - 12, "縮殼！可踢飛", "#78e818");
+            continue;
+          } else if (e.state === 'shell_idle') {
+            // 撞靜止龜殼 → 朝面對方向高速踢飛！
+            const kickDir = (player.x + player.w / 2 < e.x + e.w / 2) ? 1 : -1;
+            e.state = 'shell_slide';
+            e.vx = kickDir * 7.8;
+            e.x += kickDir * 14;
+            if (isStomping) player.vy = -8.5;
+            playSFX('kick');
+            continue;
+          } else if (e.state === 'shell_slide' && isStomping) {
+            // 踩住滑行中的龜殼 → 停下來
+            e.state = 'shell_idle';
+            e.vx = 0;
+            player.vy = -9.0;
+            playSFX('stomp');
+            continue;
+          } else if (isStomping && e.type !== 'spiny') {
+            // 踩栗寶寶／碎碎龜
+            player.vy = keys.jumpHeld ? -11.5 : -8.8;
             playSFX('stomp');
             spawnParticles(e.x + 16, e.y + 16, "#ffbe7b", 8, 3);
             spawnFloatingText(e.x, e.y - 10, "+100", "#fff");
             enemies.splice(i, 1);
             continue;
           } else if (player.invuln <= 0) {
-            damagePlayer(e.type === 'goomba' ? '栗寶寶' : (e.type === 'koopa' ? '綠龜' : (e.type === 'spiny' ? '刺刺龜' : '碎碎龜')));
+            const name = e.type === 'goomba' ? '栗寶寶' : (e.type === 'koopa' ? '綠龜' : (e.type === 'spiny' ? '刺刺龜' : '碎碎龜'));
+            damagePlayer(name);
             if (gameState !== 'playing') return;
           }
         }
       }
 
-      // 第 1 關終點旗杆過關
+      // 11. 第 1 關終點過關
       if (stage === 1 && player.x >= levelLength - 310) {
-        if (stageElapsed < stageMinDuration) {
-          player.x = levelLength - 310;
-        } else {
-          enterStage2();
-          return;
-        }
+        if (stageElapsed < stageMinDuration) player.x = levelLength - 310;
+        else { enterStage2(); return; }
       }
 
-      // 第 2 關庫巴 Boss 邏輯（14 滴血）
+      // 12. 第 2 關 14 滴血庫巴 Boss
       if (stage === 2 && boss.active && boss.hp > 0) {
         if (Math.abs(player.x - boss.x) < 880) {
           boss.x = boss.startX + Math.sin(globalTimer * 1.4) * 110;
@@ -1317,17 +1646,13 @@
           }
           boss.vy += 0.5;
           boss.y += boss.vy;
-          if (boss.y >= GROUND_Y - 96) {
-            boss.y = GROUND_Y - 96;
-            boss.vy = 0;
-          }
+          if (boss.y >= GROUND_Y - 96) { boss.y = GROUND_Y - 96; boss.vy = 0; }
 
-          // 發射火球（死神期間暫停）
           if (!reaperActive && !reaperWarning) {
             boss.fireTimer++;
             if (boss.fireTimer > 95) {
               boss.fireTimer = 0;
-              fireballs.push({ x: boss.x - 18, y: boss.y + 40, w: 44, h: 22, vx: -4.6 });
+              fireballs.push({ x: boss.x - 18, y: boss.y + 40, w: 44, h: 22, vx: -4.8 });
               playSFX('warn');
             }
           }
@@ -1338,17 +1663,13 @@
               boss.hp = Math.max(0, boss.hp - 1);
               boss.hurtFlash = 16;
               player.vy = -12.8;
-              player.vx = -5.5; // 踩中庫巴向後彈開安全距離
+              player.vx = -5.8;
               screenShake = 12;
               playSFX('bossHit');
               spawnParticles(boss.x + 48, boss.y + 12, "#ff5252", 14, 5);
               spawnFloatingText(boss.x + 20, boss.y - 20, `-1 HP (${boss.hp}/14)`, "#ff5252");
               updateHUD();
-
-              if (boss.hp === 0 && stageElapsed >= stageMinDuration) {
-                triggerVictory();
-                return;
-              }
+              if (boss.hp === 0 && stageElapsed >= stageMinDuration) { triggerVictory(); return; }
             } else if (player.invuln <= 0) {
               damagePlayer("庫巴魔王（必須跳起來踩踏頭頂扣血！）");
               if (gameState !== 'playing') return;
@@ -1362,45 +1683,38 @@
         return;
       }
 
-      // 火球更新
+      // 火球
       for (let i = fireballs.length - 1; i >= 0; i--) {
         const fb = fireballs[i];
         fb.x += fb.vx;
-        if (checkAABB(player, fb)) {
-          if (player.invuln <= 0) {
-            fireballs.splice(i, 1);
-            damagePlayer("庫巴的煉獄火球");
-            if (gameState !== 'playing') return;
-            continue;
-          }
+        if (checkAABB(player, fb) && player.invuln <= 0) {
+          fireballs.splice(i, 1);
+          damagePlayer("庫巴的煉獄火球");
+          if (gameState !== 'playing') return;
+          continue;
         }
         if (fb.x < cameraX - 80) fireballs.splice(i, 1);
       }
 
-      // 更新粒子與浮動文字
+      // 粒子與文字
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.vy += 0.25;
-        pt.life -= FIXED_DT;
+        pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.25; pt.life -= FIXED_DT;
         if (pt.life <= 0) particles.splice(i, 1);
       }
       for (let i = floatingTexts.length - 1; i >= 0; i--) {
         const ft = floatingTexts[i];
-        ft.y -= 0.9;
-        ft.life -= FIXED_DT;
+        ft.y -= 0.9; ft.life -= FIXED_DT;
         if (ft.life <= 0) floatingTexts.splice(i, 1);
       }
     }
 
     function handleHeadBump(p) {
       if (p.type === 'qblock' && !p.used) {
-        p.used = true;
-        p.bumpY = -10;
+        p.used = true; p.bumpY = -10;
         if (p.hasMushroom) {
           playSFX('powerup');
-          mushrooms.push({ x: p.x + 2, y: p.y - 32, w: 32, h: 32, vx: 1.4, vy: -2 });
+          mushrooms.push({ x: p.x + 2, y: p.y - 32, w: 32, h: 32, vx: 1.5, vy: -2 });
         } else {
           coins++;
           playSFX('coin');
@@ -1418,9 +1732,7 @@
     function damagePlayer(sourceName) {
       if (player.isBig) {
         player.isBig = false;
-        player.w = 30;
-        player.h = 46;
-        player.y += 12;
+        player.w = 30; player.h = 46; player.y += 12;
         player.invuln = 100;
         screenShake = 8;
         playSFX('bump');
@@ -1435,16 +1747,13 @@
       playSFX('checkpoint');
       showModal(
         "🚩 WORLD 1-1 通關！",
-        "你成功存活 3 分鐘並抵達紅磚城堡！<br>即將進入 <b>WORLD 2-2 深淵魔王城</b>：<br>• 目標存活時間：<b>至少 5 分鐘（300 秒）</b><br>• 終極 Boss：<b>14 滴血庫巴</b>（踩踏頭頂扣血）",
+        "成功存活 3 分鐘並抵達紅磚城堡！<br>即將進入 <b>WORLD 2-2 深淵魔王城</b>：<br>• 目標存活時間：<b>至少 5 分鐘（300 秒）</b><br>• 終極 Boss：<b>14 滴血庫巴</b>（踩踏頭頂扣血）",
         [{
           label: "🔥 進入第 2 關並自動存檔",
           cls: "btn-save",
           onClick: () => {
-            stage = 2;
-            stageMinDuration = 300;
-            stageElapsed = 0;
-            checkpointX = 110;
-            cameraX = 0;
+            stage = 2; stageMinDuration = 300; stageElapsed = 0;
+            checkpointX = 110; cameraX = 0; bgmStep = 0;
             buildLevel(2);
             resetPlayerToCheckpoint(player.isBig);
             saveProgress(true);
@@ -1478,7 +1787,7 @@
     }
 
     // =========================================================================
-    // 11. 高精緻場景渲染引擎（立體藍天、視差山丘白雲、高光水管、魔王城岩漿）
+    // 11. 高精緻場景渲染引擎
     // =========================================================================
     function render() {
       ctx.save();
@@ -1486,21 +1795,14 @@
         ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
       }
 
-      // 1. 精緻背景天空 / 魔王城石牆
-      if (stage === 1) {
-        drawStage1SkyAndParallax();
-      } else {
-        drawStage2CastleBackground();
-      }
+      if (stage === 1) drawStage1SkyAndParallax();
+      else drawStage2CastleBackground();
 
       ctx.translate(-Math.floor(cameraX), 0);
 
-      // 2. 第 2 關牆上動態火把與岩漿坑底
-      if (stage === 2) {
-        drawLavaAndTorches();
-      }
+      if (stage === 2) drawLavaAndTorches();
 
-      // 3. 繪製地形、立體磚塊、問號方塊、3D 高光綠水管
+      // 靜態地形
       for (const p of platforms) {
         if (p.x + p.w < cameraX - 60 || p.x > cameraX + canvas.width + 60) continue;
         if (p.type === 'ground') drawGroundBlock(p);
@@ -1510,7 +1812,35 @@
         else if (p.type === 'solid') drawStairBlock(p);
       }
 
-      // 4. 繪製紅色存檔旗杆 (Checkpoints)
+      // 移動平台（金屬金邊質感）
+      for (const mp of movingPlatforms) {
+        if (mp.x + mp.w < cameraX - 60 || mp.x > cameraX + canvas.width + 60) continue;
+        ctx.fillStyle = "#e65100";
+        ctx.fillRect(mp.x, mp.y, mp.w, mp.h);
+        ctx.fillStyle = "#ffb74d";
+        ctx.fillRect(mp.x + 2, mp.y + 2, mp.w - 4, 5);
+        ctx.strokeStyle = "#1a0a00";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(mp.x, mp.y, mp.w, mp.h);
+      }
+
+      // 空中金幣（旋轉閃亮動畫）
+      for (const c of coinItems) {
+        if (c.collected || c.x < cameraX - 30 || c.x > cameraX + canvas.width + 30) continue;
+        const spinW = Math.max(4, Math.abs(Math.cos(globalTimer * 5 + c.x * 0.02)) * 16);
+        const cx = c.x + (20 - spinW) / 2;
+        ctx.fillStyle = "#ffd54f";
+        ctx.fillRect(cx, c.y, spinW, 22);
+        ctx.strokeStyle = "#b26a00";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx, c.y, spinW, 22);
+        if (spinW > 8) {
+          ctx.fillStyle = "#fff9c4";
+          ctx.fillRect(cx + 3, c.y + 4, 3, 14);
+        }
+      }
+
+      // 存檔旗杆
       checkpoints.forEach(cp => {
         if (cp.x < cameraX - 50 || cp.x > cameraX + canvas.width + 50) return;
         ctx.fillStyle = "#cfd8dc";
@@ -1519,7 +1849,6 @@
         ctx.beginPath();
         ctx.arc(cp.x + 10, cp.y, 6, 0, Math.PI * 2);
         ctx.fill();
-        // 旗幟（觸發後升起變亮綠，未觸發為暗紅）
         const flagY = cp.activated ? cp.y + 10 : cp.y + 62;
         ctx.fillStyle = cp.activated ? "#00e676" : "#d32f2f";
         ctx.beginPath();
@@ -1529,33 +1858,40 @@
         ctx.fill();
       });
 
-      // 5. 第 1 關終點旗杆與精緻紅磚城堡
       if (stage === 1) drawGoalCastle();
 
-      // 6. 蘑菇道具
+      // 蘑菇
       mushrooms.forEach(m => drawSprite(SPRITES.mushroom, m.x, m.y, 2.3));
 
-      // 7. 巡邏怪物
+      // 怪物渲染（高精細 2 幀動畫＋綠龜殼）
       enemies.forEach(e => {
-        if (e.x + e.w < cameraX - 50 || e.x > cameraX + canvas.width + 50) return;
-        let spr = SPRITES[e.type];
-        if (e.type === 'goomba') spr = (Math.floor(e.anim) % 2 === 0) ? SPRITES.goomba1 : SPRITES.goomba2;
-        drawSprite(spr, e.x, e.y, 3, e.vx > 0);
+        if (e.x + e.w < cameraX - 60 || e.x > cameraX + canvas.width + 60) return;
+        const f = Math.floor(e.anim) % 2;
+        if (e.type === 'koopa') {
+          if (e.state === 'walk') {
+            drawSprite(f === 0 ? SPRITES.koopa1 : SPRITES.koopa2, e.x - 2, e.y, 2.4, e.vx > 0);
+          } else {
+            drawSprite(SPRITES.koopaShell, e.x, e.y + 2, 2.6, false);
+          }
+        } else if (e.type === 'goomba') {
+          drawSprite(f === 0 ? SPRITES.goomba1 : SPRITES.goomba2, e.x, e.y, 3, false);
+        } else if (e.type === 'spiny') {
+          drawSprite(f === 0 ? SPRITES.spiny1 : SPRITES.spiny2, e.x, e.y, 2.8, e.vx > 0);
+        } else if (e.type === 'drybones') {
+          drawSprite(f === 0 ? SPRITES.drybones1 : SPRITES.drybones2, e.x, e.y, 2.8, e.vx > 0);
+        }
       });
 
-      // 8. 玩家瑪利歐（依狀態切換待機／奔跑／跳躍動作）
+      // 主角瑪利歐
       if (player.invuln === 0 || Math.floor(player.invuln / 4) % 2 === 0) {
         let marioSpr = SPRITES.marioIdle;
-        if (!player.grounded) {
-          marioSpr = SPRITES.marioJump;
-        } else if (Math.abs(player.vx) > 0.3) {
-          marioSpr = (Math.floor(player.walkAnim) % 2 === 0) ? SPRITES.marioWalk1 : SPRITES.marioWalk2;
-        }
+        if (!player.grounded) marioSpr = SPRITES.marioJump;
+        else if (Math.abs(player.vx) > 0.3) marioSpr = (Math.floor(player.walkAnim) % 2 === 0) ? SPRITES.marioWalk1 : SPRITES.marioWalk2;
         const scale = player.isBig ? 3.6 : 2.85;
         drawSprite(marioSpr, player.x - 4, player.y, scale, player.facing === -1);
       }
 
-      // 9. 原地停滯 20 秒棺材警告與地面黑影
+      // 20 秒棺材警告與黑影
       if (idleTimer >= 10 && !coffin.active) {
         const leftSec = Math.max(0, 20 - idleTimer);
         const shadowRatio = (idleTimer - 9) / 11;
@@ -1563,18 +1899,13 @@
         ctx.beginPath();
         ctx.ellipse(player.x + player.w / 2, GROUND_Y, 18 + shadowRatio * 24, 6, 0, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.fillStyle = leftSec <= 5 ? "#ff1744" : "#ffd54f";
         ctx.font = "bold 14px monospace";
         ctx.fillText(`⚰️ 棺材倒數：${leftSec}s`, player.x - 32, player.y - 16);
       }
 
-      // 天降黑紫金十字棺材
-      if (coffin.active) {
-        drawSprite(SPRITES.coffin, coffin.x, coffin.y, 4);
-      }
+      if (coffin.active) drawSprite(SPRITES.coffin, coffin.x, coffin.y, 4);
 
-      // 10. 死神（帶漂浮動態與暗影氣場）
       if (reaperActive) {
         const bob = Math.sin(globalTimer * 8) * 6;
         ctx.fillStyle = "rgba(180, 0, 0, 0.22)";
@@ -1584,7 +1915,6 @@
         drawSprite(SPRITES.reaper, reaperX, player.y - 18 + bob, 4);
       }
 
-      // 11. 第 2 關庫巴 Boss（14 滴血分段血條）
       if (stage === 2 && boss.active) {
         if (boss.hp > 0) {
           const barW = 140;
@@ -1598,7 +1928,6 @@
           ctx.fillStyle = "#fff";
           ctx.font = "bold 11px monospace";
           ctx.fillText(`BOWSER HP ${boss.hp}/14`, boss.x - 2, boss.y - 18);
-
           drawSprite(SPRITES.bowser, boss.x, boss.y, 6, false, boss.hurtFlash > 0);
         } else {
           ctx.fillStyle = "#69f0ae";
@@ -1607,10 +1936,8 @@
         }
       }
 
-      // 火球
       fireballs.forEach(fb => drawSprite(SPRITES.fireball, fb.x, fb.y, 3.6));
 
-      // 粒子特效
       particles.forEach(pt => {
         ctx.fillStyle = pt.color;
         ctx.globalAlpha = Math.max(0, pt.life);
@@ -1618,7 +1945,6 @@
       });
       ctx.globalAlpha = 1;
 
-      // 浮動文字
       floatingTexts.forEach(ft => {
         ctx.fillStyle = ft.color;
         ctx.globalAlpha = Math.max(0, ft.life);
@@ -1630,9 +1956,7 @@
       ctx.restore();
     }
 
-    // --- 精緻背景與物件繪製函式 ---
     function drawStage1SkyAndParallax() {
-      // 多層次經典瑪利歐漸層藍天
       const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
       sky.addColorStop(0, "#4a80f5");
       sky.addColorStop(0.65, "#74a9ff");
@@ -1640,19 +1964,17 @@
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // 遠景立體像素白雲（0.25x 視差）
       for (let i = 0; i < 8; i++) {
         const cx = ((i * 260 - cameraX * 0.25) % 1300 + 1300) % 1300 - 140;
         const cy = 55 + (i % 3) * 42;
-        ctx.fillStyle = "#d6ecff"; // 雲底陰影
+        ctx.fillStyle = "#d6ecff";
         ctx.fillRect(cx, cy + 16, 92, 16);
-        ctx.fillStyle = "#ffffff"; // 雲頂亮面
+        ctx.fillStyle = "#ffffff";
         ctx.fillRect(cx + 8, cy + 6, 76, 18);
         ctx.fillRect(cx + 22, cy - 6, 46, 16);
         ctx.fillRect(cx + 34, cy - 12, 24, 10);
       }
 
-      // 中景經典圓頂綠山丘（0.45x 視差）
       for (let i = 0; i < 7; i++) {
         const hx = ((i * 340 - cameraX * 0.45) % 1400 + 1400) % 1400 - 180;
         const h = (i % 2 === 0) ? 110 : 75;
@@ -1664,13 +1986,11 @@
         ctx.strokeStyle = "#1b5e20";
         ctx.lineWidth = 3;
         ctx.stroke();
-        // 山丘裝飾斑點
         ctx.fillStyle = "#52b757";
         ctx.fillRect(hx + 72, GROUND_Y - h + 28, 12, 18);
         ctx.fillRect(hx + 94, GROUND_Y - h + 46, 10, 14);
       }
 
-      // 近景低矮灌木叢（0.7x 視差）
       for (let i = 0; i < 9; i++) {
         const bx = ((i * 240 - cameraX * 0.7) % 1200 + 1200) % 1200 - 100;
         ctx.fillStyle = "#43a047";
@@ -1690,7 +2010,6 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // 城堡背景巨型石磚牆紋（0.4x 視差）
       ctx.strokeStyle = "rgba(255,255,255,0.05)";
       ctx.lineWidth = 2;
       const offset = -(cameraX * 0.4) % 80;
@@ -1703,7 +2022,6 @@
     }
 
     function drawLavaAndTorches() {
-      // 坑洞底部的滾燙岩漿
       ctx.fillStyle = "#d84315";
       ctx.fillRect(cameraX, GROUND_Y + 34, canvas.width, 40);
       ctx.fillStyle = "#ffab00";
@@ -1711,8 +2029,6 @@
         const wave = Math.sin(globalTimer * 5 + x * 0.05) * 4;
         ctx.fillRect(x, GROUND_Y + 32 + wave, 22, 6);
       }
-
-      // 牆上火把與動態暖光
       torches.forEach(t => {
         if (t.x < cameraX - 80 || t.x > cameraX + canvas.width + 80) return;
         const flicker = Math.sin(globalTimer * 18 + t.x) * 4;
@@ -1723,7 +2039,6 @@
         ctx.beginPath();
         ctx.arc(t.x, t.y, 58 + flicker, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.fillStyle = "#5d4037";
         ctx.fillRect(t.x - 4, t.y + 4, 8, 22);
         ctx.fillStyle = "#ff6d00";
@@ -1739,15 +2054,12 @@
 
     function drawGroundBlock(p) {
       if (stage === 1) {
-        // 第 1 關：頂部翠綠草皮＋下方立體鵝卵石土磚
         ctx.fillStyle = "#b84b14";
         ctx.fillRect(p.x, p.y, p.w, p.h);
-        // 草皮頂層
         ctx.fillStyle = "#2e9c2e";
         ctx.fillRect(p.x, p.y, p.w, 12);
         ctx.fillStyle = "#62d645";
         ctx.fillRect(p.x, p.y, p.w, 4);
-        // 磚塊切面陰影與高光
         for (let bx = p.x; bx < p.x + p.w; bx += TILE) {
           ctx.strokeStyle = "#5a1e00";
           ctx.lineWidth = 2;
@@ -1758,7 +2070,6 @@
           ctx.fillRect(bx + 3, p.y + 45, TILE - 8, 4);
         }
       } else {
-        // 第 2 關：暗黑城堡灰藍石磚
         ctx.fillStyle = "#37474f";
         ctx.fillRect(p.x, p.y, p.w, p.h);
         for (let bx = p.x; bx < p.x + p.w; bx += TILE) {
@@ -1773,11 +2084,7 @@
     }
 
     function drawDetailedPipe(p) {
-      // 3D 圓柱漸層高光綠水管（管口＋管身）
-      const bodyX = p.x + 5;
-      const bodyW = p.w - 10;
-      const lipH = 22;
-
+      const bodyX = p.x + 5, bodyW = p.w - 10, lipH = 22;
       const grad = ctx.createLinearGradient(p.x, 0, p.x + p.w, 0);
       grad.addColorStop(0, "#1b7a1b");
       grad.addColorStop(0.22, "#74e82a");
@@ -1785,20 +2092,14 @@
       grad.addColorStop(0.55, "#2db32d");
       grad.addColorStop(0.85, "#115e11");
       grad.addColorStop(1, "#083808");
-
-      // 管身
       ctx.fillStyle = grad;
       ctx.fillRect(bodyX, p.y + lipH, bodyW, p.h - lipH);
       ctx.strokeStyle = "#0a1c0a";
       ctx.lineWidth = 2.5;
       ctx.strokeRect(bodyX, p.y + lipH, bodyW, p.h - lipH);
-
-      // 管口突出處
       ctx.fillStyle = grad;
       ctx.fillRect(p.x, p.y, p.w, lipH);
       ctx.strokeRect(p.x, p.y, p.w, lipH);
-
-      // 管口內緣陰影
       ctx.fillStyle = "rgba(0,0,0,0.28)";
       ctx.fillRect(bodyX, p.y + lipH, bodyW, 5);
     }
@@ -1817,15 +2118,13 @@
         ctx.fillRect(p.x + 4, y + TILE - 8, 4, 4);
         ctx.fillRect(p.x + TILE - 8, y + TILE - 8, 4, 4);
       } else {
-        const pulse = Math.sin(globalTimer * 6) > 0 ? "#ffd54f" : "#f9a825";
-        ctx.fillStyle = pulse;
+        ctx.fillStyle = Math.sin(globalTimer * 6) > 0 ? "#ffd54f" : "#f9a825";
         ctx.fillRect(p.x, y, TILE, TILE);
         ctx.fillStyle = "#fff59d";
         ctx.fillRect(p.x + 2, y + 2, TILE - 4, 4);
         ctx.strokeStyle = "#3e2723";
         ctx.lineWidth = 2;
         ctx.strokeRect(p.x, y, TILE, TILE);
-        // 像素問號
         ctx.fillStyle = "#5d4037";
         ctx.font = "900 22px monospace";
         ctx.fillText("?", p.x + 12, y + 26);
@@ -1865,7 +2164,6 @@
 
     function drawGoalCastle() {
       const gx = levelLength - 300;
-      // 終點旗杆底座與綠頂旗杆
       ctx.fillStyle = "#b85d19";
       ctx.fillRect(gx - 12, GROUND_Y - 28, 28, 28);
       ctx.strokeStyle = "#000";
@@ -1883,15 +2181,11 @@
       ctx.lineTo(gx, GROUND_Y - 184);
       ctx.fill();
 
-      // 紅磚城堡
       const cx = gx + 65;
       ctx.fillStyle = "#b83800";
       ctx.fillRect(cx, GROUND_Y - 120, 128, 120);
       ctx.fillRect(cx + 24, GROUND_Y - 165, 80, 45);
-      // 城垛
-      for (let i = 0; i < 4; i++) {
-        ctx.fillRect(cx + 24 + i * 22, GROUND_Y - 178, 14, 14);
-      }
+      for (let i = 0; i < 4; i++) ctx.fillRect(cx + 24 + i * 22, GROUND_Y - 178, 14, 14);
       ctx.fillStyle = "#111";
       ctx.beginPath();
       ctx.arc(cx + 64, GROUND_Y - 46, 18, Math.PI, 0);
@@ -1908,7 +2202,7 @@
     }
 
     // =========================================================================
-    // 12. 固定時間步進主迴圈（徹底解決 120Hz/144Hz 螢幕過快問題）
+    // 12. 固定 60Hz 主迴圈與啟動
     // =========================================================================
     let lastFrameTime = performance.now();
     let physicsAccumulator = 0;
@@ -1917,19 +2211,14 @@
       const frameDelta = Math.min((now - lastFrameTime) / 1000, 0.05);
       lastFrameTime = now;
       physicsAccumulator += frameDelta;
-
       while (physicsAccumulator >= FIXED_DT) {
         stepPhysics();
         physicsAccumulator -= FIXED_DT;
       }
-
       render();
       requestAnimationFrame(mainLoop);
     }
 
-    // =========================================================================
-    // 13. 啟動與自動偵測舊存檔
-    // =========================================================================
     buildLevel(1);
     updateHUD();
 

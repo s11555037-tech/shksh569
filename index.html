@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>闇影瑪利歐：死神與棺材 - 玩家大廳</title>
+  <style>
+    body {
+      background-color: #0d0d12;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 { color: #ff3b3b; text-shadow: 0 0 10px #900; margin-bottom: 5px; }
+    .subtitle { color: #888; margin-bottom: 25px; font-size: 0.95rem; }
+    .container {
+      width: 100%;
+      max-width: 850px;
+      background: #181822;
+      padding: 25px;
+      border-radius: 12px;
+      border: 1px solid #333;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    }
+    .rules-box {
+      background: #221518;
+      border-left: 4px solid #ff3b3b;
+      padding: 15px;
+      margin-bottom: 25px;
+      border-radius: 4px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .create-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #0d0d12;
+      color: #fff;
+      font-size: 1rem;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+    .btn-start { background: #d32f2f; color: #fff; }
+    .btn-start:hover { background: #b71c1c; }
+    .btn-edit { background: #f57c00; color: #fff; padding: 6px 10px; font-size: 0.85rem; }
+    .btn-del { background: #455a64; color: #fff; padding: 6px 10px; font-size: 0.85rem; }
+    .btn-del:hover { background: #c62828; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #2c2c3a;
+    }
+    th { background: #222230; color: #ff8a80; }
+    tr:hover { background: #20202c; }
+    #statusMsg {
+      text-align: center;
+      color: #ffb74d;
+      margin: 10px 0;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🍄 闇影瑪利歐：死神與棺材</h1>
+  <div class="subtitle">雙向雲端存檔生存挑戰 (Google Sheet + Apps Script CRUD 系統)</div>
+
+  <div class="container">
+    <div class="rules-box">
+      <strong>⚠️ 生存守則：</strong><br>
+      1. <strong>棺材詛咒：</strong>在原地停留不動超過 <b>30 秒</b>，天空將降下棺材直接砸死角色。<br>
+      2. <strong>死神降臨：</strong>每隔 <b>45～60 秒</b>死神會出現在身後追殺 <b>10 秒</b>；期間<strong>嚴禁回頭（按左鍵）與跳躍</strong>，只能全速向右狂奔！<br>
+      3. <strong>關卡結構：</strong>第 1 關（3 分鐘生存衝刺）→ 第 2 關（5 分鐘深淵魔王戰）。
+    </div>
+
+    <!-- Create 新增玩家並進入遊戲 -->
+    <div class="create-form">
+      <input type="text" id="nicknameInput" placeholder="輸入你的挑戰者暱稱（例如：勇者小傑）..." maxlength="15">
+      <button class="btn-start" onclick="createPlayerAndStart()">建立角色並開始挑戰 ▶</button>
+    </div>
+
+    <div id="statusMsg">正在從 Google Sheet 讀取排行榜資料...</div>
+
+    <!-- Read / Update / Delete 排行榜表格 -->
+    <table>
+      <thead>
+        <tr>
+          <th>玩家 ID</th>
+          <th>挑戰者暱稱</th>
+          <th>最高進度</th>
+          <th>死亡次數</th>
+          <th>總耗時(秒)</th>
+          <th>雲端管理 (CRUD)</th>
+        </tr>
+      </thead>
+      <tbody id="leaderboardBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwub4_wCRhUFNgvbFZkz5p59lWSmZF7uhf0miHmX5Ts6FfM9EnF5WcdhA-BHC0i3fNs/exec";
+
+    // Read: 讀取 Google Sheet 資料
+    async function loadLeaderboard() {
+      const statusMsg = document.getElementById('statusMsg');
+      const tbody = document.getElementById('leaderboardBody');
+      statusMsg.textContent = "🔄 同步 Google Sheet 雲端資料中...";
+      
+      try {
+        const res = await fetch(GAS_URL);
+        const data = await res.json();
+        tbody.innerHTML = "";
+
+        if (!data || data.length === 0) {
+          statusMsg.textContent = "目前尚無挑戰紀錄，快建立第一個角色吧！";
+          return;
+        }
+
+        // 依死亡次數少到多排序
+        data.sort((a, b) => Number(a.deaths) - Number(b.deaths));
+
+        data.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="font-size:0.8rem; color:#888;">${row.id}</td>
+            <td><strong>${escapeHtml(row.nickname)}</strong></td>
+            <td>${escapeHtml(row.stage)}</td>
+            <td>${row.deaths} 次</td>
+            <td>${row.clearTime} 秒</td>
+            <td>
+              <button class="btn-edit" onclick="updateNickname('${row.id}', '${escapeHtml(row.nickname)}')">改名</button>
+              <button class="btn-del" onclick="deleteRecord('${row.id}')">刪除</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+        statusMsg.textContent = "✅ 雲端排行榜已同步（共 " + data.length + " 筆紀錄）";
+      } catch (err) {
+        statusMsg.textContent = "❌ 讀取失敗，請確認 Apps Script 部署權限已設為「所有人」。";
+        console.error(err);
+      }
+    }
+
+    // Create: 新增玩家資料並跳轉至 game.html
+    async function createPlayerAndStart() {
+      const nickname = document.getElementById('nicknameInput').value.trim();
+      if (!nickname) {
+        alert("請先輸入挑戰者暱稱！");
+        return;
+      }
+
+      const statusMsg = document.getElementById('statusMsg');
+      statusMsg.textContent = "⏳ 正在於 Google Sheet 建立新玩家檔案...";
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "create",
+            nickname: nickname,
+            stage: "第1關進行中",
+            deaths: 0,
+            clearTime: 0
+          })
+        });
+        const result = await res.json();
+        if (result.status === "success") {
+          // 帶著玩家 ID 與暱稱跳轉至第二個 HTML 檔案 (game.html)
+          window.location.href = `game.html?id=${encodeURIComponent(result.id)}&nickname=${encodeURIComponent(nickname)}`;
+        } else {
+          alert("建立失敗：" + (result.message || "未知錯誤"));
+        }
+      } catch (err) {
+        alert("連線後端失敗，請稍後再試！");
+        console.error(err);
+      }
+    }
+
+    // Update: 修改玩家暱稱
+    async function updateNickname(id, oldName) {
+      const newName = prompt("請輸入新的玩家暱稱：", oldName);
+      if (!newName || newName.trim() === "" || newName === oldName) return;
+
+      document.getElementById('statusMsg').textContent = "⏳ 正在更新 Google Sheet 資料...";
+      try {
+        await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "update",
+            id: id,
+            nickname: newName.trim()
+          })
+        });
+        loadLeaderboard();
+      } catch (err) {
+        alert("更新失敗！");
+      }
+    }
+
+    // Delete: 刪除玩家紀錄
+    async function deleteRecord(id) {
+      if (!confirm("確定要從 Google Sheet 永久刪除這筆挑戰紀錄嗎？")) return;
+
+      document.getElementById('statusMsg').textContent = "⏳ 正在刪除資料...";
+      try {
+        await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "delete",
+            id: id
+          })
+        });
+        loadLeaderboard();
+      } catch (err) {
+        alert("刪除失敗！");
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, function(m) {
+        return ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' })[m];
+      });
+    }
+
+    window.onload = loadLeaderboard;
+  </script>
+</body>
+</html>
